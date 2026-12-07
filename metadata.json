@@ -1,0 +1,6 @@
+{
+  "name": "ArchCraft — Interactive System Design",
+  "description": "Learn High-Level and Low-Level System Design interactively through structured topics, visual architecture diagrams, and drag-and-drop components.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

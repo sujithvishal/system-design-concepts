@@ -1,0 +1,522 @@
+import { LessonContent } from '../types/lesson';
+
+export const HLD_LESSONS: Record<string, LessonContent> = {
+  'hld-monolith-microservices': {
+    subtopicId: 'hld-monolith-microservices',
+    readTime: '6 min read',
+    diagramMode: 'interactive',
+    diagramId: 'hld-monolith-microservices',
+    diagramTitle: 'Deployment Boundary & Fault Isolation Explorer',
+    diagramCaption:
+      'Switch between Monolithic and Microservices topology, then simulate a Payments service crash to compare blast radius and scaling boundaries.',
+    summary:
+      'Architectural style determines how code is organized, deployed, scaled, and isolated when failures occur. A monolith packages all domain modules into a single deployable unit backed by one shared database, whereas microservices decompose the system into independently deployable services owning their own data.',
+    concepts: [
+      {
+        heading: 'Deployment & Scaling Granularity',
+        body: 'In a monolith, every module scales together: if Checkout traffic spikes 10x, you must replicate the entire application binary. Microservices allow independent horizontal scaling so CPU-heavy or high-QPS services scale without wasting resources on low-traffic modules.',
+      },
+      {
+        heading: 'Data Ownership & Transactional Integrity',
+        body: 'Monoliths benefit from straightforward local ACID transactions across tables within one database. Microservices enforce database-per-service ownership to prevent tight coupling, trading local joins for API composition, event propagation, and eventual consistency (Saga / Outbox patterns).',
+      },
+      {
+        heading: 'The Modular Monolith Stepping Stone',
+        body: 'Starting with microservices prematurely introduces distributed tracing, network latency, and DevOps overhead before domain boundaries are clear. Most high-performing teams start with a well-structured modular monolith and extract hot-path services only when team size or scaling bottlenecks demand it.',
+      },
+    ],
+    comparison: {
+      title: 'Monolith vs. Microservices Trade-Off Matrix',
+      leftHeader: 'Monolithic Architecture',
+      rightHeader: 'Microservices Architecture',
+      rows: [
+        {
+          dimension: 'Deployment Unit',
+          left: 'Single artifact (JAR / container) deployed all at once',
+          right: 'Independent CI/CD pipelines per bounded service',
+        },
+        {
+          dimension: 'Inter-Module Calls',
+          left: 'In-process method calls (nanoseconds, compile-time safe)',
+          right: 'Network calls over HTTP/gRPC or message brokers (milliseconds)',
+        },
+        {
+          dimension: 'Fault Isolation',
+          left: 'Memory leak or OOM in one module can crash the entire process',
+          right: 'Failures stay contained behind circuit breakers and bulkheads',
+        },
+        {
+          dimension: 'Data Consistency',
+          left: 'Single relational database with native ACID transactions',
+          right: 'Database per service; eventual consistency via Sagas & events',
+        },
+      ],
+    },
+    whenToUse: [
+      'Choose a Modular Monolith for early-stage products, small engineering teams (< 15 devs), and domains whose boundaries are still evolving.',
+      'Choose Microservices when independent teams need autonomous release cycles, polyglot runtimes, or drastically different scaling profiles per workload.',
+    ],
+    tradeoffs: [
+      'Microservices replace simple in-memory function calls with partial network failures, retries, serialization overhead, and distributed debugging.',
+      'Poorly drawn microservice boundaries create a "distributed monolith" where services must still be deployed in lockstep—the worst of both worlds.',
+    ],
+    javaSection: {
+      title: 'Java Implementation: Service Boundary & Fault-Isolated Client',
+      description:
+        'Contrast an in-process monolithic orchestrator with an explicit microservice boundary using timeouts and graceful fallback.',
+      files: [
+        {
+          filename: 'OrderServiceBoundary.java',
+          caption: 'Microservice orchestrator isolating remote PaymentService calls with timeout and fallback.',
+          code: `import java.time.Duration;
+import java.util.concurrent.*;
+
+public class OrderServiceBoundary {
+
+    public record OrderRequest(String orderId, String userId, double amount) {}
+    public record OrderResult(String orderId, String status, String message) {}
+
+    public interface PaymentClient {
+        boolean charge(String orderId, double amount);
+    }
+
+    private final PaymentClient paymentClient;
+    private final ExecutorService ioPool;
+    private final Duration timeout;
+
+    public OrderServiceBoundary(PaymentClient paymentClient, Duration timeout) {
+        this.paymentClient = paymentClient;
+        this.ioPool = Executors.newVirtualThreadPerTaskExecutor();
+        this.timeout = timeout;
+    }
+
+    public OrderResult placeOrder(OrderRequest request) {
+        CompletableFuture<Boolean> chargeFuture = CompletableFuture.supplyAsync(
+            () -> paymentClient.charge(request.orderId(), request.amount()),
+            ioPool
+        );
+
+        try {
+            boolean paid = chargeFuture.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
+            if (paid) {
+                return new OrderResult(request.orderId(), "CONFIRMED", "Payment captured");
+            }
+            return new OrderResult(request.orderId(), "DECLINED", "Payment rejected");
+        } catch (TimeoutException e) {
+            chargeFuture.cancel(true);
+            // Isolate downstream failure: queue for async reconciliation instead of crashing checkout
+            return new OrderResult(
+                request.orderId(),
+                "PENDING_PAYMENT",
+                "Payment service slow; order queued for retry"
+            );
+        } catch (Exception e) {
+            return new OrderResult(
+                request.orderId(),
+                "FAILED",
+                "Downstream payment unavailable: " + e.getMessage()
+            );
+        }
+    }
+}`,
+        },
+      ],
+    },
+  },
+
+  'hld-distributed-systems-arch': {
+    subtopicId: 'hld-distributed-systems-arch',
+    readTime: '7 min read',
+    diagramMode: 'interactive',
+    diagramId: 'hld-distributed-systems-arch',
+    diagramTitle: 'Cluster Health, Replication & Quorum Simulator',
+    diagramCaption:
+      'Click any replica node to toggle it offline and observe how the coordinator maintains quorum (W = 2 of 3) or rejects writes when quorum is lost.',
+    summary:
+      'A distributed system is a collection of independent networked machines that coordinate via message passing to appear to end users as a single coherent system. Designing them requires embracing partial failures, unbounded network delays, and clock skew as normal operating conditions.',
+    concepts: [
+      {
+        heading: 'Partial Failures & Non-Determinism',
+        body: 'On a single machine, a process either works or crashes completely. Across a network, a timeout is ambiguous: the remote node might be dead, the request might have been dropped, or the node may have committed the write before its response got delayed.',
+      },
+      {
+        heading: 'Replication, Quorums & Fault Tolerance',
+        body: 'To survive machine crashes without data loss, distributed stores replicate state across N nodes (often across availability zones). Requiring a majority quorum (W > N/2 and R + W > N) guarantees readers see at least one node holding the latest acknowledged write.',
+      },
+      {
+        heading: 'Failure Detection via Heartbeats',
+        body: 'Nodes exchange periodic heartbeats or gossip pings. If a node misses consecutive heartbeat intervals, the cluster marks it suspect or unreachable and reroutes traffic or triggers leader election—while guarding against false positives caused by GC pauses or transient packet loss.',
+      },
+    ],
+    whenToUse: [
+      'When data volume, throughput (QPS), or storage exceeds the vertical capacity of a single machine.',
+      'When high availability (99.99%+) requires surviving rack, datacenter, or regional outages with zero single points of failure.',
+    ],
+    tradeoffs: [
+      'Network partitions force hard choices between strong consistency (rejecting writes on minority sides) and high availability (accepting potentially divergent writes).',
+      'Operational complexity rises sharply: consensus protocols, idempotent retries, clock skew, and distributed debugging become first-class concerns.',
+    ],
+    javaSection: {
+      title: 'Java Implementation: Quorum Write Coordinator',
+      description:
+        'A lightweight coordinator demonstrating parallel replicated writes across cluster nodes with a strict majority quorum threshold.',
+      files: [
+        {
+          filename: 'QuorumWriteCoordinator.java',
+          caption: 'Writes to N replicas concurrently and succeeds once W acknowledgements arrive within the SLA.',
+          code: `import java.util.List;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class QuorumWriteCoordinator {
+
+    public interface ReplicaNode {
+        String id();
+        boolean write(String key, String value);
+    }
+
+    private final List<ReplicaNode> replicas;
+    private final int writeQuorum;
+    private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+
+    public QuorumWriteCoordinator(List<ReplicaNode> replicas, int writeQuorum) {
+        if (writeQuorum > replicas.size() || writeQuorum <= 0) {
+            throw new IllegalArgumentException("Invalid write quorum W=" + writeQuorum);
+        }
+        this.replicas = List.copyOf(replicas);
+        this.writeQuorum = writeQuorum;
+    }
+
+    public boolean replicate(String key, String value, long timeoutMs) throws InterruptedException {
+        CountDownLatch quorumLatch = new CountDownLatch(writeQuorum);
+        AtomicInteger acks = new AtomicInteger(0);
+
+        for (ReplicaNode node : replicas) {
+            executor.submit(() -> {
+                try {
+                    if (node.write(key, value)) {
+                        acks.incrementAndGet();
+                        quorumLatch.countDown();
+                    }
+                } catch (RuntimeException ignored) {
+                    // Partial node failure: other healthy replicas can still satisfy quorum
+                }
+            });
+        }
+
+        boolean reached = quorumLatch.await(timeoutMs, TimeUnit.MILLISECONDS);
+        return reached && acks.get() >= writeQuorum;
+    }
+}`,
+        },
+      ],
+    },
+  },
+
+  'hld-client-server': {
+    subtopicId: 'hld-client-server',
+    readTime: '5 min read',
+    diagramMode: 'interactive',
+    diagramId: 'hld-client-server',
+    diagramTitle: 'End-to-End Request-Response Lifecycle',
+    diagramCaption:
+      'Step through each network phase from browser URL entry to rendered response to see how clients and servers decouple presentation from state.',
+    summary:
+      'Client-Server architecture partitions an application into two distinct roles: clients that initiate requests and render user interfaces, and servers that listen for incoming connections, enforce business logic, and manage persistent state.',
+    concepts: [
+      {
+        heading: 'Clear Separation of Concerns',
+        body: 'Clients (web browsers, mobile apps, CLI tools) focus on UX, input validation, and local caching. Servers act as the single source of truth for authentication, authorization, business invariants, and durable storage.',
+      },
+      {
+        heading: 'Thin vs. Thick Clients',
+        body: 'Thin clients offload almost all computation and rendering to the server (e.g., server-rendered HTML), minimizing device requirements. Thick clients (SPAs, mobile apps) execute rich state management locally and exchange compact JSON or Protobuf payloads over APIs.',
+      },
+      {
+        heading: 'Stateless Request-Response Protocol',
+        body: 'Modern HTTP servers stay stateless between requests by externalizing session data to JWTs or shared stores like Redis. This allows any server instance behind a load balancer to handle any client request seamlessly.',
+      },
+    ],
+    whenToUse: [
+      'Virtually all web applications, SaaS platforms, banking systems, and mobile backends requiring centralized authority, security, and shared data.',
+      'Whenever multiple client form factors (Web, iOS, Android, third-party integrations) consume the same core business domain.',
+    ],
+    tradeoffs: [
+      'The server tier becomes a potential bottleneck and single point of failure unless paired with load balancers, horizontal scaling, and caching.',
+      'Every user action that requires server state incurs network round-trip latency compared to purely local-first or peer-to-peer workflows.',
+    ],
+    javaSection: {
+      title: 'Java Implementation: Minimal Stateless HTTP Server & Client',
+      description:
+        'Using the built-in JDK HTTP server and client APIs to demonstrate a clean request-response contract with explicit status codes.',
+      files: [
+        {
+          filename: 'StatelessApiServer.java',
+          caption: 'Lightweight JDK HttpServer serving a stateless JSON endpoint backed by a thread pool.',
+          code: `import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.Executors;
+
+public class StatelessApiServer {
+
+    public static void main(String[] args) throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+
+        server.createContext("/api/v1/health", exchange -> {
+            if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+                exchange.sendResponseHeaders(405, -1);
+                exchange.close();
+                return;
+            }
+
+            byte[] body = "{\\"status\\":\\"UP\\",\\"service\\":\\"catalog\\"}"
+                .getBytes(StandardCharsets.UTF_8);
+
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+            }
+        });
+
+        server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
+        server.start();
+    }
+}`,
+        },
+        {
+          filename: 'ApiClientExample.java',
+          caption: 'Typed Java 17+ HttpClient sending a request with explicit connection and request timeouts.',
+          code: `import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+
+public class ApiClientExample {
+
+    private final HttpClient httpClient = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(3))
+        .build();
+
+    public String fetchHealth(String baseUrl) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(baseUrl + "/api/v1/health"))
+            .timeout(Duration.ofSeconds(2))
+            .header("Accept", "application/json")
+            .GET()
+            .build();
+
+        HttpResponse<String> response = httpClient.send(
+            request,
+            HttpResponse.BodyHandlers.ofString()
+        );
+
+        if (response.statusCode() != 200) {
+            throw new IllegalStateException("Server returned HTTP " + response.statusCode());
+        }
+        return response.body();
+    }
+}`,
+        },
+      ],
+    },
+  },
+
+  'hld-soa': {
+    subtopicId: 'hld-soa',
+    readTime: '6 min read',
+    diagramMode: 'visual',
+    diagramId: 'hld-soa',
+    diagramTitle: 'Enterprise Service-Oriented Architecture (SOA) Schematic',
+    diagramCaption:
+      'Coarse-grained enterprise services communicate through a centralized Enterprise Service Bus (ESB) that handles protocol mediation, transformation, and service lookup.',
+    summary:
+      'Service-Oriented Architecture (SOA) structures enterprise software as coarse-grained, reusable business services exposed via standardized contracts and typically orchestrated through a centralized Enterprise Service Bus (ESB).',
+    concepts: [
+      {
+        heading: 'Centralized Enterprise Service Bus (ESB)',
+        body: 'Unlike microservices ("smart endpoints, dumb pipes"), classic SOA relies on a "smart pipe": the ESB handles message routing, protocol translation (SOAP/XML, JMS, REST), schema transformation, and security policy enforcement in one central layer.',
+      },
+      {
+        heading: 'Service Contracts & Enterprise Reuse',
+        body: 'SOA emphasizes maximum reuse across departments. A single Customer or Billing service exposes a formal contract (historically WSDL/XSD or OpenAPI) registered in a central Service Registry so legacy mainframes and modern portals can interoperate.',
+      },
+      {
+        heading: 'SOA vs. Microservices',
+        body: 'Both decompose functionality into services, but SOA services are broader in scope, often share an enterprise database, and coordinate centrally via an ESB. Microservices favor smaller bounded contexts, decentralized governance, and isolated data stores.',
+      },
+    ],
+    comparison: {
+      title: 'SOA vs. Microservices Architectural Philosophy',
+      leftHeader: 'Service-Oriented Architecture (SOA)',
+      rightHeader: 'Microservices Architecture',
+      rows: [
+        {
+          dimension: 'Communication Fabric',
+          left: 'Centralized Enterprise Service Bus (ESB) with routing logic',
+          right: 'Lightweight dumb pipes (HTTP/gRPC, Kafka) + smart endpoints',
+        },
+        {
+          dimension: 'Data Storage',
+          left: 'Often shares centralized enterprise relational databases',
+          right: 'Strict database-per-service ownership',
+        },
+        {
+          dimension: 'Primary Goal',
+          left: 'Enterprise-wide reuse and legacy system integration',
+          right: 'Team autonomy, rapid independent releases, elastic scale',
+        },
+      ],
+    },
+    whenToUse: [
+      'Large enterprises integrating heterogeneous legacy platforms (ERP, CRM, banking mainframes) that speak incompatible protocols.',
+      'Environments where centralized governance, schema mediation, and strict enterprise-wide audit policies outweigh release velocity.',
+    ],
+    tradeoffs: [
+      'The ESB frequently becomes a single point of failure, performance bottleneck, and organizational chokepoint when every change requires bus team approval.',
+      'Shared databases across SOA services introduce hidden coupling during schema upgrades.',
+    ],
+    javaSection: {
+      title: 'Java Implementation: Service Registry & ESB Router',
+      description:
+        'A simplified Java model of an SOA Service Bus mediating between a service registry, protocol adapter, and coarse-grained enterprise services.',
+      files: [
+        {
+          filename: 'EnterpriseServiceBus.java',
+          caption: 'Central bus routing normalized service envelopes by logical service name.',
+          code: `import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+public class EnterpriseServiceBus {
+
+    public record ServiceEnvelope(String serviceName, String operation, String payload) {}
+    public record ServiceResponse(int code, String payload) {}
+
+    @FunctionalInterface
+    public interface EnterpriseService {
+        ServiceResponse invoke(String operation, String payload);
+    }
+
+    private final Map<String, EnterpriseService> registry = new ConcurrentHashMap<>();
+
+    public void register(String serviceName, EnterpriseService service) {
+        registry.put(serviceName, service);
+    }
+
+    public ServiceResponse route(ServiceEnvelope envelope) {
+        EnterpriseService target = registry.get(envelope.serviceName());
+        if (target == null) {
+            return new ServiceResponse(404, "Service not registered: " + envelope.serviceName());
+        }
+        // Central ESB point for logging, XML/JSON transformation, and auth policy checks
+        String normalizedPayload = envelope.payload().trim();
+        return target.invoke(envelope.operation(), normalizedPayload);
+    }
+}`,
+        },
+      ],
+    },
+  },
+
+  'hld-event-driven': {
+    subtopicId: 'hld-event-driven',
+    readTime: '7 min read',
+    diagramMode: 'interactive',
+    diagramId: 'hld-event-driven',
+    diagramTitle: 'Asynchronous Event Fan-Out & Consumer Buffering',
+    diagramCaption:
+      'Emit an OrderPlaced event to watch parallel fan-out across decoupled consumers. Pause a consumer to observe how the broker buffers unprocessed events.',
+    summary:
+      'Event-Driven Architecture (EDA) decouples producers from consumers by communicating state changes as immutable domain events through an intermediary broker. Producers publish facts about what happened without knowing which downstream services will react.',
+    concepts: [
+      {
+        heading: 'Temporal & Spatial Decoupling',
+        body: 'In synchronous RPC, both caller and callee must be online simultaneously. With an event broker (Kafka, RabbitMQ, SNS/SQS), a producer emits an event and moves on immediately—even if a downstream consumer is temporarily offline or experiencing a traffic spike.',
+      },
+      {
+        heading: 'Event Notification vs. Event-Carried State Transfer',
+        body: 'Thin notification events carry only an ID (forcing consumers to query back for details). Event-Carried State Transfer embeds the relevant snapshot directly in the payload so consumers can update local read models without synchronous callbacks.',
+      },
+      {
+        heading: 'Idempotency & Ordering Guarantees',
+        body: 'Most brokers guarantee at-least-once delivery, meaning consumers will occasionally receive duplicate events. Designing idempotent consumers (keyed by eventId) and partitioning by aggregate key (e.g., orderId) ensures accurate state transitions.',
+      },
+    ],
+    whenToUse: [
+      'Multi-step workflows where one action triggers several independent side effects (e.g., OrderPlaced -> Reserve Inventory, Send Email, Update Analytics).',
+      'Spiky workloads requiring load leveling so sudden traffic bursts buffer safely in durable queues instead of overwhelming databases.',
+    ],
+    tradeoffs: [
+      'Debugging end-to-end flows is harder than linear stack traces; correlation IDs and distributed tracing are mandatory.',
+      'Systems become eventually consistent, requiring careful UI/UX handling and dead-letter queues (DLQs) for poison-pill events.',
+    ],
+    javaSection: {
+      title: 'Java Implementation: Async Event Bus with Idempotent Consumer',
+      description:
+        'Demonstrates immutable domain events, asynchronous topic fan-out, and duplicate event protection on the consumer side.',
+      files: [
+        {
+          filename: 'DomainEventBroker.java',
+          caption: 'In-memory async event broker supporting multiple independent subscriber groups per topic.',
+          code: `import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.Consumer;
+
+public class DomainEventBroker {
+
+    public record OrderPlacedEvent(
+        String eventId,
+        String orderId,
+        double totalAmount,
+        Instant occurredAt
+    ) {}
+
+    private final Map<String, List<Consumer<OrderPlacedEvent>>> subscribers = new ConcurrentHashMap<>();
+    private final ExecutorService dispatchPool = Executors.newVirtualThreadPerTaskExecutor();
+
+    public void subscribe(String topic, Consumer<OrderPlacedEvent> handler) {
+        subscribers.computeIfAbsent(topic, k -> new CopyOnWriteArrayList<>()).add(handler);
+    }
+
+    public void publish(String topic, OrderPlacedEvent event) {
+        List<Consumer<OrderPlacedEvent>> handlers = subscribers.getOrDefault(topic, List.of());
+        for (Consumer<OrderPlacedEvent> handler : handlers) {
+            // Each consumer executes independently so a slow subscriber never blocks the producer
+            dispatchPool.submit(() -> handler.accept(event));
+        }
+    }
+}`,
+        },
+        {
+          filename: 'IdempotentInventoryConsumer.java',
+          caption: 'Consumer tracking processed event IDs to stay safe under at-least-once delivery.',
+          code: `import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+public class IdempotentInventoryConsumer {
+
+    private final Set<String> processedEventIds = ConcurrentHashMap.newKeySet();
+
+    public void onOrderPlaced(DomainEventBroker.OrderPlacedEvent event) {
+        if (!processedEventIds.add(event.eventId())) {
+            // Duplicate redelivery detected: safely ignore without double-reserving stock
+            return;
+        }
+        reserveStock(event.orderId());
+    }
+
+    private void reserveStock(String orderId) {
+        // Persist stock reservation atomically with processedEventId in production
+        System.out.println("Reserved inventory for order: " + orderId);
+    }
+}`,
+        },
+      ],
+    },
+  },
+};
