@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -14,6 +15,13 @@
     color: #0f172a;
   }
 
+  .dark html,
+  html.dark,
+  html.dark body {
+    background-color: #020617;
+    color: #f1f5f9;
+  }
+
   h1,
   h2,
   h3,
@@ -25,6 +33,12 @@
 .blueprint-grid {
   background-color: #f8fafc;
   background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dark .blueprint-grid {
+  background-color: #0b1120;
+  background-image: radial-gradient(#1e293b 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -43,6 +57,14 @@
 
 .sidebar-scroll::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+.dark .sidebar-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+.dark .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -63,14 +63,12 @@ export function InteractiveDiagramSandbox({
   const stats = getCurriculumStats(activeTrack);
   const modules = CURRICULUM[activeTrack];
 
-  // Placed components mapped by slotId -> componentId
   const [placed, setPlaced] = useState<Record<string, string>>({});
   const [draggedComponentId, setDraggedComponentId] = useState<string | null>(null);
   const [selectedComponentId, setSelectedComponentId] = useState<string | null>(null);
   const [hoveredSlotId, setHoveredSlotId] = useState<string | null>(null);
   const [simulatingFlow, setSimulatingFlow] = useState(true);
 
-  // Reset sandbox cleanly when track changes, pre-seeding 1 slot so users immediately see how it works
   useEffect(() => {
     const firstSlot = SANDBOX_PRESETS[activeTrack].dropSlots[0];
     setPlaced(firstSlot ? { [firstSlot.id]: firstSlot.recommendedId } : {});
@@ -171,32 +169,32 @@ export function InteractiveDiagramSandbox({
     >
       {/* Editorial Hero Header */}
       <section className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-          <span className="font-medium text-blue-700">{preset.trackTitle}</span>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span className="font-medium text-blue-700 dark:text-blue-400">{preset.trackTitle}</span>
           <span aria-hidden="true">·</span>
           <span className="tabular-nums">{stats.moduleCount} consolidated modules</span>
           <span aria-hidden="true">·</span>
           <span className="tabular-nums">{stats.subtopicCount} topics ready</span>
         </div>
 
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 max-w-2xl [text-wrap:balance]">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 max-w-2xl [text-wrap:balance]">
           {preset.heroTitle}
         </h1>
 
-        <p className="text-[15px] sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+        <p className="text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
           {preset.heroSubtitle}
         </p>
       </section>
 
       {/* Focal Anchor: Interactive Placeholder Diagram + Drag & Drop Zones */}
-      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
         {/* Workbench Toolbar */}
-        <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="font-display text-base font-semibold text-slate-900">
+            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
               {preset.diagramTitle}
             </h2>
-            <p className="text-xs sm:text-[13px] text-slate-500 mt-0.5">
+            <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
               {selectedComponentId
                 ? `Selected "${componentById(selectedComponentId)?.name}" — click any dashed zone on the canvas to place it.`
                 : preset.diagramSubtitle}
@@ -204,7 +202,7 @@ export function InteractiveDiagramSandbox({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="font-mono text-xs text-slate-600 mr-2 tabular-nums">
+            <span className="font-mono text-xs text-slate-600 dark:text-slate-400 mr-2 tabular-nums">
               {filledCount} / {totalSlots} zones filled
             </span>
 
@@ -213,8 +211,8 @@ export function InteractiveDiagramSandbox({
               onClick={() => setSimulatingFlow((prev) => !prev)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
                 simulatingFlow
-                  ? 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100/70'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                  ? 'bg-blue-50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/40 text-blue-700 dark:text-blue-300 hover:bg-blue-100/70 dark:hover:bg-blue-500/25'
+                  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
               }`}
             >
               {simulatingFlow ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -224,7 +222,7 @@ export function InteractiveDiagramSandbox({
             <button
               type="button"
               onClick={handleAutoAssemble}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900 dark:bg-blue-600 text-white hover:bg-slate-800 dark:hover:bg-blue-500 transition-colors whitespace-nowrap"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Auto-Fill</span>
@@ -234,7 +232,7 @@ export function InteractiveDiagramSandbox({
               type="button"
               onClick={handleClearAll}
               disabled={filledCount === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset</span>
@@ -243,7 +241,7 @@ export function InteractiveDiagramSandbox({
         </div>
 
         {/* Diagram Stage Canvas */}
-        <div className="blueprint-grid overflow-x-auto border-b border-slate-200">
+        <div className="blueprint-grid overflow-x-auto border-b border-slate-200 dark:border-slate-800">
           <div className="relative w-[920px] h-[420px] mx-auto select-none">
             {/* SVG Connections & Animated Flow Pulses */}
             <svg
@@ -263,7 +261,7 @@ export function InteractiveDiagramSandbox({
                   markerHeight="6"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" className="fill-slate-400 dark:fill-slate-600" />
                 </marker>
                 <marker
                   id="arrow-blue"
@@ -274,7 +272,7 @@ export function InteractiveDiagramSandbox({
                   markerHeight="6"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" className="fill-blue-600 dark:fill-blue-400" />
                 </marker>
               </defs>
 
@@ -289,11 +287,14 @@ export function InteractiveDiagramSandbox({
                     <path
                       d={pathD}
                       fill="none"
-                      stroke={isActive ? '#3b82f6' : '#cbd5e1'}
                       strokeWidth={isActive ? 2 : 1.75}
                       strokeDasharray={edge.dashed ? '5 4' : undefined}
                       markerEnd={isActive ? 'url(#arrow-blue)' : 'url(#arrow-slate)'}
-                      className="transition-colors duration-200"
+                      className={`transition-colors duration-200 ${
+                        isActive
+                          ? 'stroke-blue-500 dark:stroke-blue-400'
+                          : 'stroke-slate-300 dark:stroke-slate-700'
+                      }`}
                     />
 
                     {edge.label && (
@@ -304,12 +305,12 @@ export function InteractiveDiagramSandbox({
                           width="44"
                           height="16"
                           rx="4"
-                          fill="#f8fafc"
+                          className="fill-[#f8fafc] dark:fill-[#0b1120]"
                         />
                         <text
                           textAnchor="middle"
                           y="2"
-                          className="fill-slate-500 font-mono text-[10px]"
+                          className="fill-slate-500 dark:fill-slate-400 font-mono text-[10px]"
                         >
                           {edge.label}
                         </text>
@@ -317,7 +318,7 @@ export function InteractiveDiagramSandbox({
                     )}
 
                     {isActive && (
-                      <circle r="3.5" fill="#2563eb">
+                      <circle r="3.5" className="fill-blue-600 dark:fill-blue-400">
                         <animateMotion
                           dur={`${1.6 + idx * 0.25}s`}
                           repeatCount="indefinite"
@@ -337,13 +338,15 @@ export function InteractiveDiagramSandbox({
                 style={{ left: node.x, top: node.y }}
                 className={`absolute w-[168px] h-[80px] rounded-xl p-3 flex flex-col justify-center border ${
                   node.kind === 'core'
-                    ? 'bg-slate-900 border-slate-800 text-white'
-                    : 'bg-white border-slate-300 text-slate-900'
+                    ? 'bg-slate-900 dark:bg-blue-600 border-slate-800 dark:border-blue-500 text-white'
+                    : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100'
                 }`}
               >
                 <span
                   className={`font-mono text-[10px] ${
-                    node.kind === 'core' ? 'text-slate-400' : 'text-slate-500'
+                    node.kind === 'core'
+                      ? 'text-slate-400 dark:text-blue-100'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {node.kind === 'entry' ? 'Entry Point' : 'Core Service'}
@@ -353,7 +356,9 @@ export function InteractiveDiagramSandbox({
                 </p>
                 <p
                   className={`text-[11px] mt-0.5 truncate ${
-                    node.kind === 'core' ? 'text-slate-300' : 'text-slate-500'
+                    node.kind === 'core'
+                      ? 'text-slate-300 dark:text-blue-100/90'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {node.subtitle}
@@ -397,11 +402,11 @@ export function InteractiveDiagramSandbox({
                   className={`absolute w-[184px] h-[82px] rounded-xl p-3 transition-all duration-150 ${
                     placedComp
                       ? isMatched
-                        ? 'bg-white border border-emerald-500/70 shadow-sm'
-                        : 'bg-white border border-amber-500/80 shadow-sm'
+                        ? 'bg-white dark:bg-slate-900 border border-emerald-500/70 shadow-sm'
+                        : 'bg-white dark:bg-slate-900 border border-amber-500/80 shadow-sm'
                       : isHovered || selectedComponentId
-                      ? 'bg-blue-50/80 border-2 border-dashed border-blue-500 cursor-pointer'
-                      : 'bg-white/80 border-2 border-dashed border-slate-300 hover:border-slate-400 cursor-pointer'
+                      ? 'bg-blue-50/80 dark:bg-blue-950/60 border-2 border-dashed border-blue-500 cursor-pointer'
+                      : 'bg-white/80 dark:bg-slate-900/80 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 cursor-pointer'
                   }`}
                 >
                   <AnimatePresence mode="wait" initial={false}>
@@ -419,13 +424,13 @@ export function InteractiveDiagramSandbox({
                             <span
                               className={`inline-flex items-center justify-center w-6 h-6 rounded-md shrink-0 ${
                                 isMatched
-                                  ? 'bg-emerald-50 text-emerald-700'
-                                  : 'bg-amber-50 text-amber-700'
+                                  ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                  : 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400'
                               }`}
                             >
                               <Icon className="w-3.5 h-3.5" />
                             </span>
-                            <span className="font-display text-xs font-semibold text-slate-900 truncate">
+                            <span className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
                               {placedComp.name}
                             </span>
                           </div>
@@ -436,19 +441,21 @@ export function InteractiveDiagramSandbox({
                               removeFromSlot(slot.id);
                             }}
                             aria-label={`Remove ${placedComp.name} from ${slot.label}`}
-                            className="text-slate-400 hover:text-slate-700 p-0.5 rounded transition-colors shrink-0"
+                            className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-0.5 rounded transition-colors shrink-0"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
-                        <div className="flex items-center justify-between gap-1 pt-1 border-t border-slate-100">
-                          <span className="font-mono text-[10px] text-slate-500 truncate">
+                        <div className="flex items-center justify-between gap-1 pt-1 border-t border-slate-100 dark:border-slate-800">
+                          <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 truncate">
                             {placedComp.spec}
                           </span>
                           <span
                             className={`inline-flex items-center gap-1 text-[10px] font-medium shrink-0 ${
-                              isMatched ? 'text-emerald-700' : 'text-amber-700'
+                              isMatched
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-amber-700 dark:text-amber-400'
                             }`}
                           >
                             {isMatched ? (
@@ -473,10 +480,10 @@ export function InteractiveDiagramSandbox({
                         exit={{ opacity: 0 }}
                         className="h-full flex flex-col justify-center"
                       >
-                        <p className="font-display text-xs font-semibold text-slate-700 truncate">
+                        <p className="font-display text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
                           {slot.label}
                         </p>
-                        <p className="text-[11px] text-slate-500 leading-snug mt-0.5 line-clamp-2">
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5 line-clamp-2">
                           {isHovered ? 'Release to place component' : slot.hint}
                         </p>
                       </motion.div>
@@ -489,16 +496,16 @@ export function InteractiveDiagramSandbox({
         </div>
 
         {/* Draggable Component Tray */}
-        <div className="p-5 bg-slate-50/70">
+        <div className="p-5 bg-slate-50/70 dark:bg-slate-950/50">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-            <h3 className="font-display text-xs font-semibold text-slate-700">
+            <h3 className="font-display text-xs font-semibold text-slate-700 dark:text-slate-300">
               Architectural Components — Drag onto a zone or click to select
             </h3>
             {selectedComponentId && (
               <button
                 type="button"
                 onClick={() => setSelectedComponentId(null)}
-                className="text-xs font-medium text-blue-600 hover:text-blue-700"
+                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
               >
                 Cancel selection
               </button>
@@ -528,31 +535,33 @@ export function InteractiveDiagramSandbox({
                       setSelectedComponentId((prev) => (prev === item.id ? null : item.id));
                     }
                   }}
-                  className={`group flex items-start gap-3 p-3 rounded-xl border bg-white cursor-grab active:cursor-grabbing transition-all duration-150 ${
+                  className={`group flex items-start gap-3 p-3 rounded-xl border bg-white dark:bg-slate-900 cursor-grab active:cursor-grabbing transition-all duration-150 ${
                     isSelected
-                      ? 'border-blue-600 ring-2 ring-blue-600/15'
-                      : 'border-slate-200 hover:border-slate-300'
+                      ? 'border-blue-600 dark:border-blue-500 ring-2 ring-blue-600/20'
+                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
-                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 text-slate-700 group-hover:bg-blue-50 group-hover:text-blue-700 transition-colors shrink-0 mt-0.5">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 group-hover:bg-blue-50 dark:group-hover:bg-blue-500/15 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors shrink-0 mt-0.5">
                     <Icon className="w-4 h-4" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1">
-                      <p className="font-display text-[13px] font-semibold text-slate-900 truncate">
+                      <p className="font-display text-[13px] font-semibold text-slate-900 dark:text-slate-100 truncate">
                         {item.name}
                       </p>
-                      <GripVertical className="w-3.5 h-3.5 text-slate-300 group-hover:text-slate-500 shrink-0" />
+                      <GripVertical className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 group-hover:text-slate-500 dark:group-hover:text-slate-400 shrink-0" />
                     </div>
-                    <p className="text-xs text-slate-500 mt-0.5 leading-snug">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                       {item.shortRole}
                     </p>
-                    <p className="font-mono text-[11px] text-slate-400 mt-1.5 flex items-center gap-1.5">
+                    <p className="font-mono text-[11px] text-slate-400 dark:text-slate-500 mt-1.5 flex items-center gap-1.5">
                       <span className="truncate">{item.spec}</span>
                       {isPlacedSomewhere && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="text-emerald-700 font-sans font-medium">Placed</span>
+                          <span className="text-emerald-700 dark:text-emerald-400 font-sans font-medium">
+                            Placed
+                          </span>
                         </>
                       )}
                     </p>
@@ -564,13 +573,13 @@ export function InteractiveDiagramSandbox({
         </div>
       </section>
 
-      {/* Consolidated Roadmap Progression Strip (Unboxed Editorial Rhythm) */}
-      <section className="pt-2 border-t border-slate-200">
+      {/* Consolidated Roadmap Progression Strip */}
+      <section className="pt-2 border-t border-slate-200 dark:border-slate-800">
         <div className="flex items-baseline justify-between gap-4 mb-5">
-          <h2 className="font-display text-lg font-semibold text-slate-900">
+          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
             Structured Learning Path
           </h2>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
             Select any topic in the left sidebar to open its blueprint
           </span>
         </div>
@@ -578,16 +587,18 @@ export function InteractiveDiagramSandbox({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {stageAnchors.map((stage) => (
             <div key={stage.label} className="space-y-2">
-              <p className="font-mono text-xs text-slate-400">{stage.label}</p>
-              <h3 className="font-display text-[15px] font-semibold text-slate-900">
+              <p className="font-mono text-xs text-slate-400 dark:text-slate-500">{stage.label}</p>
+              <h3 className="font-display text-[15px] font-semibold text-slate-900 dark:text-slate-100">
                 {stage.title}
               </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">{stage.summary}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                {stage.summary}
+              </p>
               {stage.firstSubtopicId && (
                 <button
                   type="button"
                   onClick={() => onJumpToSubtopic(stage.firstSubtopicId!)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-800 pt-1"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 pt-1"
                 >
                   <span>Open first topic</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />

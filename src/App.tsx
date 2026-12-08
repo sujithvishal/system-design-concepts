@@ -6,14 +6,47 @@ import { Sidebar } from './components/Sidebar';
 import { InteractiveDiagramSandbox } from './components/InteractiveDiagramSandbox';
 import { TopicScaffoldView } from './components/TopicScaffoldView';
 
+type ThemeMode = 'light' | 'dark';
+
+function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const saved = localStorage.getItem('archcraft-theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+  } catch {
+    // Fallback to light mode if storage is unavailable
+  }
+  return 'light';
+}
+
 export default function App() {
   const [activeTrack, setActiveTrack] = useState<DesignTrack>('hld');
   const [selectedSubtopicId, setSelectedSubtopicId] = useState<string | null>(null);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('archcraft-theme', theme);
+    } catch {
+      // Ignore storage write issues in restricted frames
+    }
+  }, [theme]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [activeTrack, selectedSubtopicId]);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const handleSelectTrack = (track: DesignTrack) => {
     if (track === activeTrack) return;
@@ -30,7 +63,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
+      <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-150">
         <TopNav
           activeTrack={activeTrack}
           onSelectTrack={handleSelectTrack}
@@ -38,6 +71,8 @@ export default function App() {
           onGoHome={() => setSelectedSubtopicId(null)}
           onStartFirstTopic={handleStartFirstTopic}
           onToggleMobileSidebar={() => setMobileSidebarOpen((prev) => !prev)}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
         />
 
         <div className="flex-1 flex min-h-0">

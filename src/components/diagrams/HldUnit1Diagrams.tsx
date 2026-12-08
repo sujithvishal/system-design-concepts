@@ -60,14 +60,14 @@ export function LayeredArchDiagram() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center p-1 bg-slate-100 rounded-lg">
+        <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
           <button
             type="button"
             onClick={() => setMode('strict')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               mode === 'strict'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             Strict (Closed) Layers
@@ -77,24 +77,23 @@ export function LayeredArchDiagram() {
             onClick={() => setMode('relaxed')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               mode === 'relaxed'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             Relaxed (Open) Read Bypass
           </button>
         </div>
 
-        <span className="font-mono text-xs text-slate-500">
+        <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
           {mode === 'strict'
             ? 'Every call passes strictly N -> N+1'
             : 'Read queries may bypass empty pass-through layers'}
         </span>
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 sm:p-6">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Layer Stack */}
           <div className="lg:col-span-7 space-y-2">
             {LAYERS.map((layer, idx) => {
               const isSelected = layer.id === selectedId;
@@ -106,10 +105,10 @@ export function LayeredArchDiagram() {
                     onClick={() => setSelectedId(layer.id)}
                     className={`w-full text-left rounded-xl border px-4 py-3 transition-all flex items-center justify-between gap-3 ${
                       isSelected
-                        ? 'bg-slate-900 border-slate-900 text-white'
+                        ? 'bg-slate-900 dark:bg-blue-600 border-slate-900 dark:border-blue-500 text-white'
                         : isBypassed
-                        ? 'bg-amber-50/70 border-dashed border-amber-400 text-slate-800'
-                        : 'bg-white border-slate-300 text-slate-900 hover:border-slate-400'
+                        ? 'bg-amber-50/70 dark:bg-amber-950/50 border-dashed border-amber-400 dark:border-amber-600 text-slate-800 dark:text-amber-100'
+                        : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-600'
                     }`}
                   >
                     <div className="min-w-0">
@@ -118,20 +117,22 @@ export function LayeredArchDiagram() {
                       </p>
                       <p
                         className={`font-mono text-[11px] mt-0.5 truncate ${
-                          isSelected ? 'text-slate-300' : 'text-slate-500'
+                          isSelected
+                            ? 'text-slate-300 dark:text-blue-100'
+                            : 'text-slate-500 dark:text-slate-400'
                         }`}
                       >
                         {layer.tech}
                       </p>
                     </div>
                     {isBypassed && (
-                      <span className="font-mono text-[10px] text-amber-800 shrink-0">
+                      <span className="font-mono text-[10px] text-amber-800 dark:text-amber-300 shrink-0">
                         Bypassed on simple GET
                       </span>
                     )}
                   </button>
                   {idx < LAYERS.length - 1 && (
-                    <div className="flex justify-center py-0.5 text-slate-400">
+                    <div className="flex justify-center py-0.5 text-slate-400 dark:text-slate-500">
                       <ArrowDown className="w-3.5 h-3.5" />
                     </div>
                   )}
@@ -140,27 +141,30 @@ export function LayeredArchDiagram() {
             })}
           </div>
 
-          {/* Layer Responsibility Inspector */}
           <motion.div
             key={`${mode}-${selected.id}`}
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.15 }}
-            className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-4 space-y-3"
+            className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-3"
           >
             <div>
-              <p className="font-mono text-[11px] text-blue-700">Selected Tier</p>
-              <p className="font-display text-sm font-semibold text-slate-900 mt-0.5">
+              <p className="font-mono text-[11px] text-blue-700 dark:text-blue-400">Selected Tier</p>
+              <p className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
                 {selected.name}
               </p>
             </div>
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-emerald-700">Owns</p>
-              <p className="text-xs text-slate-600 leading-relaxed">{selected.owns}</p>
+              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Owns</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                {selected.owns}
+              </p>
             </div>
-            <div className="space-y-1 pt-2 border-t border-slate-100">
-              <p className="text-xs font-semibold text-amber-700">Must Avoid</p>
-              <p className="text-xs text-slate-600 leading-relaxed">{selected.forbids}</p>
+            <div className="space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">Must Avoid</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                {selected.forbids}
+              </p>
             </div>
           </motion.div>
         </div>
@@ -195,8 +199,8 @@ export function HexagonalArchDiagram() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-slate-500">Driving Adapter:</span>
-          <div className="inline-flex p-1 bg-slate-100 rounded-lg">
+          <span className="text-xs text-slate-500 dark:text-slate-400">Driving Adapter:</span>
+          <div className="inline-flex p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
             {DRIVING_ADAPTERS.map((a) => (
               <button
                 key={a.id}
@@ -204,8 +208,8 @@ export function HexagonalArchDiagram() {
                 onClick={() => setDrivingId(a.id)}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   drivingId === a.id
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
                 {a.name.split(' ')[0]}
@@ -215,8 +219,8 @@ export function HexagonalArchDiagram() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-slate-500">Driven Adapter:</span>
-          <div className="inline-flex p-1 bg-slate-100 rounded-lg">
+          <span className="text-xs text-slate-500 dark:text-slate-400">Driven Adapter:</span>
+          <div className="inline-flex p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
             {DRIVEN_ADAPTERS.map((a) => (
               <button
                 key={a.id}
@@ -224,8 +228,8 @@ export function HexagonalArchDiagram() {
                 onClick={() => setDrivenId(a.id)}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   drivenId === a.id
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
                 {a.name.split(' ')[0]}
@@ -235,30 +239,36 @@ export function HexagonalArchDiagram() {
         </div>
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 sm:p-6">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
         <div className="grid grid-cols-1 md:grid-cols-11 gap-3 items-center">
-          {/* Driving Adapter */}
           <motion.div
             key={driving.id}
             initial={{ opacity: 0.5, x: -4 }}
             animate={{ opacity: 1, x: 0 }}
-            className="md:col-span-3 rounded-xl border border-blue-300 bg-white p-3.5 space-y-1"
+            className="md:col-span-3 rounded-xl border border-blue-300 dark:border-blue-700 bg-white dark:bg-slate-900 p-3.5 space-y-1"
           >
-            <p className="font-mono text-[10px] text-blue-700">Inbound (Driving) Adapter</p>
-            <p className="font-display text-xs font-semibold text-slate-900">{driving.name}</p>
-            <p className="text-[11px] text-slate-600 leading-snug">{driving.detail}</p>
+            <p className="font-mono text-[10px] text-blue-700 dark:text-blue-400">
+              Inbound (Driving) Adapter
+            </p>
+            <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
+              {driving.name}
+            </p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+              {driving.detail}
+            </p>
           </motion.div>
 
-          <div className="hidden md:flex md:col-span-1 flex-col items-center text-blue-600">
+          <div className="hidden md:flex md:col-span-1 flex-col items-center text-blue-600 dark:text-blue-400">
             <ArrowRight className="w-4 h-4" />
-            <span className="font-mono text-[9px] text-slate-500 mt-0.5">depends</span>
+            <span className="font-mono text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">
+              depends
+            </span>
           </div>
 
-          {/* Domain Hexagon */}
-          <div className="md:col-span-3 rounded-2xl border-2 border-slate-900 bg-slate-900 text-white p-4 text-center space-y-2">
+          <div className="md:col-span-3 rounded-2xl border-2 border-slate-900 dark:border-blue-500 bg-slate-900 dark:bg-slate-800 text-white p-4 text-center space-y-2">
             <p className="font-mono text-[10px] text-sky-300">Pure Domain Core (Unchanged)</p>
             <p className="font-display text-sm font-semibold">TransferMoneyService</p>
-            <div className="text-[11px] font-mono text-slate-300 bg-slate-800 rounded-lg px-2.5 py-1.5">
+            <div className="text-[11px] font-mono text-slate-300 bg-slate-800 dark:bg-slate-950 rounded-lg px-2.5 py-1.5">
               Inbound: TransferMoneyUseCase
               <br />
               Outbound: AccountRepositoryPort
@@ -268,21 +278,28 @@ export function HexagonalArchDiagram() {
             </p>
           </div>
 
-          <div className="hidden md:flex md:col-span-1 flex-col items-center text-blue-600">
-            <span className="font-mono text-[9px] text-slate-500 mb-0.5">implements</span>
+          <div className="hidden md:flex md:col-span-1 flex-col items-center text-blue-600 dark:text-blue-400">
+            <span className="font-mono text-[9px] text-slate-500 dark:text-slate-400 mb-0.5">
+              implements
+            </span>
             <ArrowRight className="w-4 h-4 rotate-180" />
           </div>
 
-          {/* Driven Adapter */}
           <motion.div
             key={driven.id}
             initial={{ opacity: 0.5, x: 4 }}
             animate={{ opacity: 1, x: 0 }}
-            className="md:col-span-3 rounded-xl border border-emerald-400 bg-white p-3.5 space-y-1"
+            className="md:col-span-3 rounded-xl border border-emerald-400 dark:border-emerald-700 bg-white dark:bg-slate-900 p-3.5 space-y-1"
           >
-            <p className="font-mono text-[10px] text-emerald-700">Outbound (Driven) Adapter</p>
-            <p className="font-display text-xs font-semibold text-slate-900">{driven.name}</p>
-            <p className="text-[11px] text-slate-600 leading-snug">{driven.detail}</p>
+            <p className="font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
+              Outbound (Driven) Adapter
+            </p>
+            <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
+              {driven.name}
+            </p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+              {driven.detail}
+            </p>
           </motion.div>
         </div>
       </div>
@@ -336,15 +353,15 @@ export function DddBoundedContextDiagram() {
               onClick={() => setActiveId(ctx.id)}
               className={`text-left rounded-xl border p-3.5 transition-all ${
                 isActive
-                  ? 'bg-slate-900 border-slate-900 text-white'
-                  : 'bg-white border-slate-200 text-slate-900 hover:border-slate-300'
+                  ? 'bg-slate-900 dark:bg-blue-600 border-slate-900 dark:border-blue-500 text-white'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600'
               }`}
             >
-              <p className={`font-mono text-[10px] ${isActive ? 'text-sky-300' : 'text-slate-400'}`}>
+              <p className={`font-mono text-[10px] ${isActive ? 'text-sky-300 dark:text-blue-100' : 'text-slate-400 dark:text-slate-500'}`}>
                 Bounded Context
               </p>
               <p className="font-display text-xs font-semibold mt-0.5">{ctx.name}</p>
-              <p className={`text-[11px] mt-1 ${isActive ? 'text-slate-300' : 'text-slate-500'}`}>
+              <p className={`text-[11px] mt-1 ${isActive ? 'text-slate-300 dark:text-blue-100' : 'text-slate-500 dark:text-slate-400'}`}>
                 {ctx.entityLabel}
               </p>
             </button>
@@ -352,39 +369,45 @@ export function DddBoundedContextDiagram() {
         })}
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5">
         <motion.div
           key={active.id}
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.15 }}
-          className="bg-white border border-slate-200 rounded-xl p-4 space-y-3"
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-display text-sm font-semibold text-slate-900">
+            <p className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
               {active.name} — {active.entityLabel}
             </p>
-            <span className="font-mono text-[11px] text-blue-700">Ubiquitous Language</span>
+            <span className="font-mono text-[11px] text-blue-700 dark:text-blue-400">
+              Ubiquitous Language
+            </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {active.fields.map((field) => (
               <div
                 key={field}
-                className="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5 font-mono text-xs text-slate-800 truncate"
+                className="rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 font-mono text-xs text-slate-800 dark:text-slate-200 truncate"
               >
                 {field}
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
-            <p className="text-slate-600">
-              <span className="font-semibold text-slate-900">Local Invariant: </span>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <p className="text-slate-600 dark:text-slate-400">
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
+                Local Invariant:{' '}
+              </span>
               {active.invariant}
             </p>
-            <p className="text-slate-600">
-              <span className="font-semibold text-slate-900">Context Map: </span>
+            <p className="text-slate-600 dark:text-slate-400">
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
+                Context Map:{' '}
+              </span>
               {active.integration}
             </p>
           </div>
@@ -459,8 +482,8 @@ export function ApiGatewayPipelineDiagram() {
           onClick={() => setJwtValid((v) => !v)}
           className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
             jwtValid
-              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-              : 'bg-red-50 border-red-300 text-red-700'
+              ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
+              : 'bg-red-50 dark:bg-red-950/60 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300'
           }`}
         >
           JWT Token: {jwtValid ? 'Valid' : 'Invalid'}
@@ -471,8 +494,8 @@ export function ApiGatewayPipelineDiagram() {
           onClick={() => setWithinRateLimit((v) => !v)}
           className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
             withinRateLimit
-              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-              : 'bg-red-50 border-red-300 text-red-700'
+              ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
+              : 'bg-red-50 dark:bg-red-950/60 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300'
           }`}
         >
           Rate Budget: {withinRateLimit ? 'Available' : 'Exhausted'}
@@ -483,35 +506,37 @@ export function ApiGatewayPipelineDiagram() {
           onClick={() => setUpstreamHealthy((v) => !v)}
           className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
             upstreamHealthy
-              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-              : 'bg-red-50 border-red-300 text-red-700'
+              ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
+              : 'bg-red-50 dark:bg-red-950/60 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300'
           }`}
         >
           Upstream: {upstreamHealthy ? 'Healthy' : 'Down'}
         </button>
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 space-y-4">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           {stages.map((stage) => (
             <div
               key={stage.name}
               className={`rounded-xl border p-3.5 transition-colors ${
                 stage.status === 'pass'
-                  ? 'bg-white border-emerald-500/70'
+                  ? 'bg-white dark:bg-slate-900 border-emerald-500/70'
                   : stage.status === 'fail'
-                  ? 'bg-red-50 border-red-400'
-                  : 'bg-slate-50 border-dashed border-slate-300 opacity-75'
+                  ? 'bg-red-50 dark:bg-red-950/50 border-red-400 dark:border-red-700'
+                  : 'bg-slate-50 dark:bg-slate-900/50 border-dashed border-slate-300 dark:border-slate-700 opacity-75'
               }`}
             >
-              <p className="font-display text-xs font-semibold text-slate-900">{stage.name}</p>
+              <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
+                {stage.name}
+              </p>
               <p
                 className={`font-mono text-[11px] mt-1.5 ${
                   stage.status === 'pass'
-                    ? 'text-emerald-700'
+                    ? 'text-emerald-700 dark:text-emerald-400'
                     : stage.status === 'fail'
-                    ? 'text-red-700 font-medium'
-                    : 'text-slate-500'
+                    ? 'text-red-700 dark:text-red-400 font-medium'
+                    : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 {stage.note}
@@ -520,7 +545,7 @@ export function ApiGatewayPipelineDiagram() {
           ))}
         </div>
 
-        <div className="rounded-xl bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="rounded-xl bg-slate-900 dark:bg-slate-800 border border-slate-800 dark:border-slate-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="font-mono font-semibold text-sky-300">
             Gateway Response: {finalResponse.code}
           </span>
@@ -574,7 +599,7 @@ export function BffPatternDiagram() {
 
   return (
     <div className="space-y-4">
-      <div className="inline-flex flex-wrap p-1 bg-slate-100 rounded-lg gap-1">
+      <div className="inline-flex flex-wrap p-1 bg-slate-100 dark:bg-slate-800 rounded-lg gap-1">
         {BFF_CLIENTS.map((c) => (
           <button
             key={c.id}
@@ -582,8 +607,8 @@ export function BffPatternDiagram() {
             onClick={() => setClientId(c.id)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               c.id === clientId
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             {c.label}
@@ -591,31 +616,35 @@ export function BffPatternDiagram() {
         ))}
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 space-y-4">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-11 gap-3 items-center">
-          <div className="md:col-span-3 rounded-xl border border-slate-300 bg-white p-3.5 space-y-1">
+          <div className="md:col-span-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 space-y-1">
             <div className="flex items-center gap-2">
-              <Icon className="w-4 h-4 text-blue-600" />
-              <p className="font-display text-xs font-semibold text-slate-900">{current.label}</p>
+              <Icon className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
+                {current.label}
+              </p>
             </div>
-            <p className="font-mono text-[11px] text-slate-500">
+            <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
               {current.roundTrips} · {current.payloadSize}
             </p>
           </div>
 
-          <div className="hidden md:flex md:col-span-1 justify-center text-blue-600">
+          <div className="hidden md:flex md:col-span-1 justify-center text-blue-600 dark:text-blue-400">
             <ArrowRight className="w-4 h-4" />
           </div>
 
-          <div className="md:col-span-3 rounded-xl bg-slate-900 text-white p-3.5 space-y-1">
-            <p className="font-mono text-[10px] text-sky-300">Dedicated Aggregator</p>
+          <div className="md:col-span-3 rounded-xl bg-slate-900 dark:bg-blue-600 text-white p-3.5 space-y-1">
+            <p className="font-mono text-[10px] text-sky-300 dark:text-blue-100">
+              Dedicated Aggregator
+            </p>
             <p className="font-display text-sm font-semibold">{current.bffName}</p>
-            <p className="text-[11px] text-slate-300">
+            <p className="text-[11px] text-slate-300 dark:text-blue-100">
               Parallel fan-out &amp; payload pruning
             </p>
           </div>
 
-          <div className="hidden md:flex md:col-span-1 justify-center text-blue-600">
+          <div className="hidden md:flex md:col-span-1 justify-center text-blue-600 dark:text-blue-400">
             <ArrowRight className="w-4 h-4" />
           </div>
 
@@ -623,7 +652,7 @@ export function BffPatternDiagram() {
             {current.services.map((svc) => (
               <div
                 key={svc}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700"
+                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300"
               >
                 {svc}
               </div>
@@ -631,7 +660,7 @@ export function BffPatternDiagram() {
           </div>
         </div>
 
-        <div className="rounded-lg bg-slate-900 text-emerald-300 font-mono text-xs px-3.5 py-2.5 overflow-x-auto">
+        <div className="rounded-lg bg-slate-900 dark:bg-slate-950 border border-slate-800 text-emerald-300 font-mono text-xs px-3.5 py-2.5 overflow-x-auto">
           {current.jsonPreview}
         </div>
       </div>
@@ -704,7 +733,7 @@ export function FunctionalNonFunctionalDiagram() {
               className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
                 isOn
                   ? 'bg-blue-600 border-blue-600 text-white'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
               }`}
             >
               {nfr.label}
@@ -713,7 +742,7 @@ export function FunctionalNonFunctionalDiagram() {
         })}
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 space-y-4">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {ARCH_BLOCKS.map((block) => {
             const Icon = block.icon;
@@ -723,11 +752,15 @@ export function FunctionalNonFunctionalDiagram() {
                 key={block.name}
                 className={`rounded-xl border p-3 transition-all flex items-center gap-2.5 ${
                   active
-                    ? 'bg-white border-blue-500 shadow-sm text-slate-900'
-                    : 'bg-slate-50/70 border-slate-200 text-slate-400'
+                    ? 'bg-white dark:bg-slate-900 border-blue-500 shadow-sm text-slate-900 dark:text-slate-100'
+                    : 'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-600'
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-blue-600' : 'text-slate-400'}`} />
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${
+                    active ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-600'
+                  }`}
+                />
                 <span className="font-display text-xs font-semibold leading-tight">
                   {block.name}
                 </span>
@@ -736,13 +769,15 @@ export function FunctionalNonFunctionalDiagram() {
           })}
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1.5 text-xs text-slate-600">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
           {selectedObjects.length === 0 ? (
             <p>Toggle one or more Non-Functional Requirements above to see which architecture layers they demand.</p>
           ) : (
             selectedObjects.map((n) => (
               <p key={n.id}>
-                <span className="font-semibold text-slate-900">{n.label}: </span>
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                  {n.label}:{' '}
+                </span>
                 {n.explanation}
               </p>
             ))
@@ -776,8 +811,8 @@ export function BackOfEnvelopeDiagram() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <label className="space-y-1.5 block">
           <div className="flex justify-between text-xs">
-            <span className="font-medium text-slate-700">DAU</span>
-            <span className="font-mono font-semibold text-blue-700 tabular-nums">
+            <span className="font-medium text-slate-700 dark:text-slate-300">DAU</span>
+            <span className="font-mono font-semibold text-blue-700 dark:text-blue-400 tabular-nums">
               {dauMillions}M users
             </span>
           </div>
@@ -793,8 +828,8 @@ export function BackOfEnvelopeDiagram() {
 
         <label className="space-y-1.5 block">
           <div className="flex justify-between text-xs">
-            <span className="font-medium text-slate-700">Reads / User / Day</span>
-            <span className="font-mono font-semibold text-blue-700 tabular-nums">
+            <span className="font-medium text-slate-700 dark:text-slate-300">Reads / User / Day</span>
+            <span className="font-mono font-semibold text-blue-700 dark:text-blue-400 tabular-nums">
               {readsPerUser}
             </span>
           </div>
@@ -810,8 +845,8 @@ export function BackOfEnvelopeDiagram() {
 
         <label className="space-y-1.5 block">
           <div className="flex justify-between text-xs">
-            <span className="font-medium text-slate-700">Writes / User / Day</span>
-            <span className="font-mono font-semibold text-blue-700 tabular-nums">
+            <span className="font-medium text-slate-700 dark:text-slate-300">Writes / User / Day</span>
+            <span className="font-mono font-semibold text-blue-700 dark:text-blue-400 tabular-nums">
               {writesPerUser}
             </span>
           </div>
@@ -827,8 +862,8 @@ export function BackOfEnvelopeDiagram() {
 
         <label className="space-y-1.5 block">
           <div className="flex justify-between text-xs">
-            <span className="font-medium text-slate-700">Avg Record Size</span>
-            <span className="font-mono font-semibold text-blue-700 tabular-nums">
+            <span className="font-medium text-slate-700 dark:text-slate-300">Avg Record Size</span>
+            <span className="font-mono font-semibold text-blue-700 dark:text-blue-400 tabular-nums">
               {payloadKb} KB
             </span>
           </div>
@@ -843,7 +878,7 @@ export function BackOfEnvelopeDiagram() {
         </label>
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5">
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5">
           {[
             { label: 'Average Read QPS', value: avgReadQps.toLocaleString() + ' req/s', sub: 'DAU × Reads ÷ 86,400' },
@@ -853,12 +888,17 @@ export function BackOfEnvelopeDiagram() {
             { label: 'Hot Cache RAM (20%)', value: cacheRamGb.toFixed(1) + ' GB', sub: '80/20 Pareto rule estimate' },
             { label: 'Peak Read Egress', value: egressMbps.toFixed(0) + ' Mbps', sub: 'Network bandwidth ceiling' },
           ].map((metric) => (
-            <div key={metric.label} className="bg-white border border-slate-200 rounded-xl p-3.5">
-              <p className="text-xs text-slate-500">{metric.label}</p>
-              <p className="font-mono text-lg font-semibold text-slate-900 mt-1 tabular-nums">
+            <div
+              key={metric.label}
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5"
+            >
+              <p className="text-xs text-slate-500 dark:text-slate-400">{metric.label}</p>
+              <p className="font-mono text-lg font-semibold text-slate-900 dark:text-slate-100 mt-1 tabular-nums">
                 {metric.value}
               </p>
-              <p className="font-mono text-[10px] text-slate-400 mt-1">{metric.sub}</p>
+              <p className="font-mono text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+                {metric.sub}
+              </p>
             </div>
           ))}
         </div>
@@ -884,8 +924,10 @@ export function TailLatencyDiagram() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <label className="space-y-1.5 block">
           <div className="flex justify-between text-xs">
-            <span className="font-medium text-slate-700">Parallel Backend Fan-Out (N)</span>
-            <span className="font-mono font-semibold text-blue-700 tabular-nums">
+            <span className="font-medium text-slate-700 dark:text-slate-300">
+              Parallel Backend Fan-Out (N)
+            </span>
+            <span className="font-mono font-semibold text-blue-700 dark:text-blue-400 tabular-nums">
               {fanOut} services
             </span>
           </div>
@@ -901,8 +943,10 @@ export function TailLatencyDiagram() {
 
         <label className="space-y-1.5 block">
           <div className="flex justify-between text-xs">
-            <span className="font-medium text-slate-700">Per-Service Slow Rate (p)</span>
-            <span className="font-mono font-semibold text-blue-700 tabular-nums">
+            <span className="font-medium text-slate-700 dark:text-slate-300">
+              Per-Service Slow Rate (p)
+            </span>
+            <span className="font-mono font-semibold text-blue-700 dark:text-blue-400 tabular-nums">
               {singleSlowPct.toFixed(1)}% (P{(100 - singleSlowPct).toFixed(1)})
             </span>
           </div>
@@ -918,23 +962,23 @@ export function TailLatencyDiagram() {
         </label>
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 space-y-4">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Probability User Sees Slow Response: <code className="font-mono">1 - (1 - p)^N</code>
             </p>
-            <p className="font-mono text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+            <p className="font-mono text-2xl font-bold text-slate-900 dark:text-slate-100 mt-1 tabular-nums">
               {userSlowProb.toFixed(1)}%
             </p>
           </div>
           <span
             className={`text-xs font-medium inline-flex items-center gap-1.5 ${
               userSlowProb >= 35
-                ? 'text-red-700'
+                ? 'text-red-700 dark:text-red-400'
                 : userSlowProb >= 15
-                ? 'text-amber-700'
-                : 'text-emerald-700'
+                ? 'text-amber-700 dark:text-amber-400'
+                : 'text-emerald-700 dark:text-emerald-400'
             }`}
           >
             {userSlowProb >= 15 ? (
@@ -946,8 +990,7 @@ export function TailLatencyDiagram() {
           </span>
         </div>
 
-        {/* Visual Progress Bar */}
-        <div className="h-3 w-full bg-slate-200 rounded-full overflow-hidden">
+        <div className="h-3 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
           <motion.div
             animate={{ width: `${Math.min(100, userSlowProb)}%` }}
             transition={{ duration: 0.18 }}
@@ -961,9 +1004,9 @@ export function TailLatencyDiagram() {
           />
         </div>
 
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-slate-600 dark:text-slate-400">
           With {fanOut} parallel child calls each slow {singleSlowPct}% of the time, roughly{' '}
-          <span className="font-semibold text-slate-900 tabular-nums">
+          <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
             {Math.round(userSlowProb)} out of every 100
           </span>{' '}
           user page loads will wait on at least one straggler unless you apply Hedged Requests, caching, or partial timeouts.
@@ -977,13 +1020,13 @@ export function TailLatencyDiagram() {
 /* HLD 13B: Latency Numbers Visual Reference Scale                            */
 /* -------------------------------------------------------------------------- */
 const LATENCY_BENCHMARKS = [
-  { op: 'L1 CPU Cache Reference', time: '0.5 ns', widthPct: 4, tier: 'CPU' },
-  { op: 'Main Memory (RAM) Reference', time: '100 ns', widthPct: 12, tier: 'RAM' },
-  { op: 'Redis In-Memory Get (Same AZ)', time: '0.3 ms', widthPct: 30, tier: 'Cache' },
-  { op: 'NVMe SSD Random Read', time: '0.1 – 1 ms', widthPct: 38, tier: 'Disk' },
-  { op: 'Same-Datacenter Network RTT', time: '0.5 ms', widthPct: 42, tier: 'LAN' },
-  { op: 'HDD Mechanical Disk Seek', time: '10 ms', widthPct: 68, tier: 'HDD' },
-  { op: 'Packet US-West <-> Europe RTT', time: '150 ms', widthPct: 100, tier: 'WAN' },
+  { op: 'L1 CPU Cache Reference', time: '0.5 ns', widthPct: 4 },
+  { op: 'Main Memory (RAM) Reference', time: '100 ns', widthPct: 12 },
+  { op: 'Redis In-Memory Get (Same AZ)', time: '0.3 ms', widthPct: 30 },
+  { op: 'NVMe SSD Random Read', time: '0.1 – 1 ms', widthPct: 38 },
+  { op: 'Same-Datacenter Network RTT', time: '0.5 ms', widthPct: 42 },
+  { op: 'HDD Mechanical Disk Seek', time: '10 ms', widthPct: 68 },
+  { op: 'Packet US-West <-> Europe RTT', time: '150 ms', widthPct: 100 },
 ];
 
 export function LatencyNumbersVisualDiagram() {
@@ -994,27 +1037,27 @@ export function LatencyNumbersVisualDiagram() {
           key={row.op}
           className="grid grid-cols-12 items-center gap-3 text-xs py-1"
         >
-          <div className="col-span-5 sm:col-span-4 font-medium text-slate-800 truncate">
+          <div className="col-span-5 sm:col-span-4 font-medium text-slate-800 dark:text-slate-200 truncate">
             {row.op}
           </div>
-          <div className="col-span-4 sm:col-span-6 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div className="col-span-4 sm:col-span-6 h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div
               style={{ width: `${row.widthPct}%` }}
               className={`h-full rounded-full ${
                 row.widthPct >= 65
                   ? 'bg-amber-500'
                   : row.widthPct >= 30
-                  ? 'bg-blue-600'
-                  : 'bg-emerald-600'
+                  ? 'bg-blue-600 dark:bg-blue-500'
+                  : 'bg-emerald-600 dark:bg-emerald-500'
               }`}
             />
           </div>
-          <div className="col-span-3 sm:col-span-2 text-right font-mono text-slate-700 tabular-nums">
+          <div className="col-span-3 sm:col-span-2 text-right font-mono text-slate-700 dark:text-slate-300 tabular-nums">
             {row.time}
           </div>
         </div>
       ))}
-      <p className="text-[11px] text-slate-500 pt-2 border-t border-slate-100">
+      <p className="text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
         Logarithmic visual scale: a cross-continent network round-trip (150ms) is 1,500,000x slower than a RAM lookup.
       </p>
     </div>
@@ -1043,7 +1086,6 @@ export function SpofBottlenecksDiagram() {
     setHardened((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  // Each single node = 99% (0.99); redundant 2-way parallel = 1 - 0.01^2 = 99.99% (0.9999)
   const totalAvailability = SPOF_TIERS.reduce((acc, tier) => {
     const tierAvail = hardened[tier.id] ? 0.9999 : 0.99;
     return acc * tierAvail;
@@ -1057,12 +1099,15 @@ export function SpofBottlenecksDiagram() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums">
-          <span className="text-slate-900 font-semibold">
+          <span className="text-slate-900 dark:text-slate-100 font-semibold">
             Composite Availability: {pct}%
           </span>
-          <span aria-hidden="true" className="text-slate-300">·</span>
-          <span className="text-slate-600">
-            Est. Downtime: {annualDowntimeHours < 1 ? `${(annualDowntimeHours * 60).toFixed(0)} min/yr` : `${annualDowntimeHours.toFixed(1)} hrs/yr`}
+          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+          <span className="text-slate-600 dark:text-slate-400">
+            Est. Downtime:{' '}
+            {annualDowntimeHours < 1
+              ? `${(annualDowntimeHours * 60).toFixed(0)} min/yr`
+              : `${annualDowntimeHours.toFixed(1)} hrs/yr`}
           </span>
         </div>
 
@@ -1071,14 +1116,14 @@ export function SpofBottlenecksDiagram() {
           onClick={() =>
             setHardened({ lb: true, app: true, cache: true, db: true })
           }
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900 dark:bg-blue-600 text-white hover:bg-slate-800 dark:hover:bg-blue-500 transition-colors whitespace-nowrap"
         >
           <ShieldCheck className="w-3.5 h-3.5" />
           <span>Harden All Tiers</span>
         </button>
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 space-y-4">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {SPOF_TIERS.map((tier) => {
             const isSafe = hardened[tier.id];
@@ -1089,26 +1134,28 @@ export function SpofBottlenecksDiagram() {
                 onClick={() => toggleTier(tier.id)}
                 className={`text-left rounded-xl border p-3.5 transition-all ${
                   isSafe
-                    ? 'bg-white border-emerald-500/70 hover:border-emerald-600'
-                    : 'bg-red-50/70 border-red-300 hover:border-red-400'
+                    ? 'bg-white dark:bg-slate-900 border-emerald-500/70 hover:border-emerald-600'
+                    : 'bg-red-50/70 dark:bg-red-950/50 border-red-300 dark:border-red-800 hover:border-red-400'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <p className="font-display text-xs font-semibold text-slate-900">
+                  <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                     {tier.name}
                   </p>
                   {isSafe ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   ) : (
-                    <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
+                    <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
                   )}
                 </div>
-                <p className="text-[11px] text-slate-600 mt-1.5 leading-snug">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1.5 leading-snug">
                   {isSafe ? tier.redundantLabel : tier.singleLabel}
                 </p>
                 <p
                   className={`font-mono text-[10px] mt-2 ${
-                    isSafe ? 'text-emerald-700' : 'text-red-700 font-medium'
+                    isSafe
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-red-700 dark:text-red-400 font-medium'
                   }`}
                 >
                   {isSafe ? '99.99% (Redundant)' : '99.0% (SPOF Risk)'}
@@ -1118,7 +1165,7 @@ export function SpofBottlenecksDiagram() {
           })}
         </div>
 
-        <div className="flex items-center justify-between text-xs text-slate-600 pt-2 border-t border-slate-200/80">
+        <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-200/80 dark:border-slate-800">
           <span>
             {spofCount === 0
               ? 'Zero SPOFs remaining! Every tier can survive a node or availability-zone crash.'
@@ -1128,7 +1175,7 @@ export function SpofBottlenecksDiagram() {
             <button
               type="button"
               onClick={() => setHardened({ lb: false, app: false, cache: false, db: false })}
-              className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-900 shrink-0 ml-2"
+              className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 shrink-0 ml-2"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Reset</span>

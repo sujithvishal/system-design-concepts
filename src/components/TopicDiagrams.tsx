@@ -109,14 +109,14 @@ function MonolithVsMicroservicesDiagram() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center p-1 bg-slate-100 rounded-lg">
+        <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
           <button
             type="button"
             onClick={() => setArch('monolith')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               arch === 'monolith'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             Monolithic Deployment
@@ -126,8 +126,8 @@ function MonolithVsMicroservicesDiagram() {
             onClick={() => setArch('microservices')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               arch === 'microservices'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             Microservices Topology
@@ -139,8 +139,8 @@ function MonolithVsMicroservicesDiagram() {
           onClick={() => setPaymentsCrashed((prev) => !prev)}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
             paymentsCrashed
-              ? 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100/70'
-              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+              ? 'bg-red-50 dark:bg-red-950/60 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 hover:bg-red-100/70 dark:hover:bg-red-950'
+              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
           }`}
         >
           {paymentsCrashed ? (
@@ -150,35 +150,37 @@ function MonolithVsMicroservicesDiagram() {
             </>
           ) : (
             <>
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>Simulate Payments Crash</span>
             </>
           )}
         </button>
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 sm:p-6">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
         {arch === 'monolith' ? (
           <div className="max-w-2xl mx-auto space-y-4">
             <div
               className={`rounded-xl border-2 p-5 transition-colors ${
                 monolithDown
-                  ? 'bg-red-50/70 border-red-400'
-                  : 'bg-white border-slate-300'
+                  ? 'bg-red-50/70 dark:bg-red-950/40 border-red-400 dark:border-red-700'
+                  : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div>
-                  <p className="font-display text-sm font-semibold text-slate-900">
+                  <p className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                     Single Application Process (JVM / Container)
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     All modules share memory, thread pool, and release cycle
                   </p>
                 </div>
                 <span
                   className={`inline-flex items-center gap-1 text-xs font-medium ${
-                    monolithDown ? 'text-red-700' : 'text-emerald-700'
+                    monolithDown
+                      ? 'text-red-700 dark:text-red-400'
+                      : 'text-emerald-700 dark:text-emerald-400'
                   }`}
                 >
                   {monolithDown ? (
@@ -205,17 +207,21 @@ function MonolithVsMicroservicesDiagram() {
                     key={mod.name}
                     className={`rounded-lg border p-3 ${
                       monolithDown
-                        ? 'bg-white/90 border-red-300'
-                        : 'bg-slate-50 border-slate-200'
+                        ? 'bg-white/90 dark:bg-slate-900/90 border-red-300 dark:border-red-800'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700'
                     }`}
                   >
-                    <p className="font-display text-xs font-semibold text-slate-900">
+                    <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                       {mod.name}
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">{mod.desc}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      {mod.desc}
+                    </p>
                     <p
                       className={`font-mono text-[11px] mt-2 ${
-                        monolithDown ? 'text-red-700 font-medium' : 'text-emerald-700'
+                        monolithDown
+                          ? 'text-red-700 dark:text-red-400 font-medium'
+                          : 'text-emerald-700 dark:text-emerald-400'
                       }`}
                     >
                       {monolithDown ? 'UNAVAILABLE (OOM)' : 'SERVING'}
@@ -226,16 +232,16 @@ function MonolithVsMicroservicesDiagram() {
             </div>
 
             <div className="flex justify-center">
-              <div className="w-px h-6 bg-slate-300" />
+              <div className="w-px h-6 bg-slate-300 dark:bg-slate-700" />
             </div>
 
-            <div className="max-w-xs mx-auto rounded-xl border border-slate-300 bg-white p-3.5 flex items-center gap-3">
-              <Database className="w-5 h-5 text-slate-700 shrink-0" />
+            <div className="max-w-xs mx-auto rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 flex items-center gap-3">
+              <Database className="w-5 h-5 text-slate-700 dark:text-slate-300 shrink-0" />
               <div>
-                <p className="font-display text-xs font-semibold text-slate-900">
+                <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                   Single Shared Relational DB
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   Native ACID joins across all tables
                 </p>
               </div>
@@ -243,9 +249,9 @@ function MonolithVsMicroservicesDiagram() {
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="max-w-md mx-auto rounded-xl border border-slate-800 bg-slate-900 text-white px-4 py-3 text-center">
-              <p className="font-display text-xs font-semibold">API Gateway & Circuit Breakers</p>
-              <p className="text-[11px] text-slate-300 mt-0.5">
+            <div className="max-w-md mx-auto rounded-xl border border-slate-800 dark:border-blue-500 bg-slate-900 dark:bg-blue-600 text-white px-4 py-3 text-center">
+              <p className="font-display text-xs font-semibold">API Gateway &amp; Circuit Breakers</p>
+              <p className="text-[11px] text-slate-300 dark:text-blue-100 mt-0.5">
                 Routes requests independently and isolates failing upstreams
               </p>
             </div>
@@ -265,17 +271,19 @@ function MonolithVsMicroservicesDiagram() {
                   <div
                     className={`rounded-xl border p-4 transition-colors ${
                       svc.crashed
-                        ? 'bg-red-50 border-red-400'
-                        : 'bg-white border-slate-300'
+                        ? 'bg-red-50 dark:bg-red-950/50 border-red-400 dark:border-red-700'
+                        : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-display text-xs font-semibold text-slate-900">
+                      <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                         {svc.name}
                       </p>
                       <span
                         className={`inline-flex items-center gap-1 text-[11px] font-medium ${
-                          svc.crashed ? 'text-red-700' : 'text-emerald-700'
+                          svc.crashed
+                            ? 'text-red-700 dark:text-red-400'
+                            : 'text-emerald-700 dark:text-emerald-400'
                         }`}
                       >
                         {svc.crashed ? (
@@ -291,14 +299,16 @@ function MonolithVsMicroservicesDiagram() {
                         )}
                       </span>
                     </div>
-                    <p className="font-mono text-[11px] text-slate-500 mt-1.5">
+                    <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
                       {svc.crashed ? 'Circuit OPEN · Fallback queued' : `Auto-scaled · ${svc.scale}`}
                     </p>
                   </div>
 
-                  <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 flex items-center gap-2">
-                    <Database className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                    <span className="font-mono text-[11px] text-slate-600">{svc.db}</span>
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 flex items-center gap-2">
+                    <Database className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+                    <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                      {svc.db}
+                    </span>
                   </div>
                 </div>
               ))}
@@ -306,7 +316,7 @@ function MonolithVsMicroservicesDiagram() {
           </div>
         )}
 
-        <div className="mt-5 pt-3.5 border-t border-slate-200/80 text-xs text-slate-600">
+        <div className="mt-5 pt-3.5 border-t border-slate-200/80 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
           {paymentsCrashed
             ? arch === 'monolith'
               ? 'Impact: A fatal crash in Payments brought down Users and Orders because they share a single process.'
@@ -340,12 +350,12 @@ function DistributedQuorumDiagram() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span className="font-mono text-slate-600 tabular-nums">
+        <span className="font-mono text-slate-600 dark:text-slate-400 tabular-nums">
           Replication Factor N = 3 · Write Quorum W = 2 · Online = {onlineCount}
         </span>
         <span
           className={`inline-flex items-center gap-1.5 font-medium ${
-            hasQuorum ? 'text-emerald-700' : 'text-red-700'
+            hasQuorum ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'
           }`}
         >
           {hasQuorum ? (
@@ -362,10 +372,10 @@ function DistributedQuorumDiagram() {
         </span>
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
-        <div className="max-w-sm mx-auto rounded-xl bg-slate-900 text-white p-3.5 text-center">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
+        <div className="max-w-sm mx-auto rounded-xl bg-slate-900 dark:bg-blue-600 text-white p-3.5 text-center">
           <p className="font-display text-xs font-semibold">Write Coordinator</p>
-          <p className="font-mono text-[11px] text-slate-300 mt-0.5">
+          <p className="font-mono text-[11px] text-slate-300 dark:text-blue-100 mt-0.5">
             PUT key=&quot;order:42&quot; · requires {'>='} 2 ACKs
           </p>
         </div>
@@ -378,22 +388,24 @@ function DistributedQuorumDiagram() {
               onClick={() => toggleNode(node.id)}
               className={`text-left rounded-xl border p-4 transition-all ${
                 node.online
-                  ? 'bg-white border-emerald-500/70 hover:border-emerald-600'
-                  : 'bg-red-50/70 border-red-300 hover:border-red-400'
+                  ? 'bg-white dark:bg-slate-900 border-emerald-500/70 hover:border-emerald-600'
+                  : 'bg-red-50/70 dark:bg-red-950/50 border-red-300 dark:border-red-800 hover:border-red-400'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-display text-xs font-semibold text-slate-900">
-                  <Server className="w-4 h-4 text-slate-600" />
+                <span className="inline-flex items-center gap-2 font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  <Server className="w-4 h-4 text-slate-600 dark:text-slate-400" />
                   {node.name}
                 </span>
               </div>
-              <p className="font-mono text-[11px] text-slate-500 mt-2">
+              <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400 mt-2">
                 Role: {node.role}
               </p>
               <p
                 className={`mt-2 text-xs font-medium inline-flex items-center gap-1 ${
-                  node.online ? 'text-emerald-700' : 'text-red-700'
+                  node.online
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-red-700 dark:text-red-400'
                 }`}
               >
                 {node.online ? (
@@ -408,7 +420,7 @@ function DistributedQuorumDiagram() {
                   </>
                 )}
               </p>
-              <p className="text-[11px] text-slate-400 mt-2">
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-2">
                 Click to {node.online ? 'simulate crash' : 'restore node'}
               </p>
             </button>
@@ -476,7 +488,7 @@ function ClientServerLifecycleDiagram() {
               className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                 idx === stepIndex
                   ? 'bg-blue-600 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700'
               }`}
             >
               {s.step}. {s.title}
@@ -487,14 +499,14 @@ function ClientServerLifecycleDiagram() {
         <button
           type="button"
           onClick={() => setStepIndex((prev) => (prev + 1) % LIFECYCLE_STEPS.length)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap"
         >
-          <Play className="w-3.5 h-3.5 text-blue-600" />
+          <Play className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
           <span>Next Step</span>
         </button>
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
           {[
             { id: 'client', label: 'Client (Browser / App)', sub: 'UI & Request Initiator' },
@@ -512,14 +524,14 @@ function ClientServerLifecycleDiagram() {
                 key={node.id}
                 className={`rounded-xl border p-3.5 transition-all ${
                   highlighted
-                    ? 'bg-blue-50 border-blue-500 shadow-sm'
-                    : 'bg-white border-slate-200'
+                    ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 shadow-sm'
+                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'
                 }`}
               >
-                <p className="font-display text-xs font-semibold text-slate-900">
+                <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                   {node.label}
                 </p>
-                <p className="text-[11px] text-slate-500 mt-0.5">{node.sub}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{node.sub}</p>
               </div>
             );
           })}
@@ -530,17 +542,19 @@ function ClientServerLifecycleDiagram() {
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.16 }}
-          className="rounded-xl bg-white border border-slate-200 p-4 space-y-2"
+          className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-4 space-y-2"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-display text-sm font-semibold text-slate-900">
+            <p className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
               Step {current.step}: {current.title}
             </p>
-            <code className="font-mono text-xs text-blue-700 bg-blue-50 px-2.5 py-1 rounded">
+            <code className="font-mono text-xs text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-500/15 px-2.5 py-1 rounded">
               {current.packet}
             </code>
           </div>
-          <p className="text-sm text-slate-600 leading-relaxed">{current.detail}</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            {current.detail}
+          </p>
         </motion.div>
       </div>
     </div>
@@ -552,16 +566,15 @@ function ClientServerLifecycleDiagram() {
 /* -------------------------------------------------------------------------- */
 function SoaVisualDiagram() {
   return (
-    <div className="blueprint-grid rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
-      {/* Consumers */}
+    <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
         {['Web Portal (REST)', 'Partner B2B Gateway (SOAP)', 'Internal ERP Desktop'].map(
           (consumer) => (
             <div
               key={consumer}
-              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-center"
+              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-center"
             >
-              <p className="font-display text-xs font-semibold text-slate-900">
+              <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                 {consumer}
               </p>
             </div>
@@ -569,8 +582,7 @@ function SoaVisualDiagram() {
         )}
       </div>
 
-      {/* Centralized ESB */}
-      <div className="rounded-xl border-2 border-slate-800 bg-slate-900 text-white p-4">
+      <div className="rounded-xl border-2 border-slate-800 dark:border-blue-500 bg-slate-900 dark:bg-slate-800 text-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="font-display text-sm font-semibold">
@@ -586,7 +598,6 @@ function SoaVisualDiagram() {
         </div>
       </div>
 
-      {/* Coarse-Grained Enterprise Services */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
         {[
           { name: 'Customer Service', proto: 'SOAP / WSDL' },
@@ -596,21 +607,25 @@ function SoaVisualDiagram() {
         ].map((svc) => (
           <div
             key={svc.name}
-            className="rounded-xl border border-slate-300 bg-white p-3.5"
+            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5"
           >
-            <p className="font-display text-xs font-semibold text-slate-900">
+            <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
               {svc.name}
             </p>
-            <p className="font-mono text-[11px] text-slate-500 mt-1">{svc.proto}</p>
+            <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+              {svc.proto}
+            </p>
           </div>
         ))}
       </div>
 
-      {/* Shared Enterprise Data Layer */}
-      <div className="max-w-lg mx-auto rounded-xl border border-slate-300 bg-white px-4 py-3 flex items-center justify-center gap-3">
-        <Database className="w-4 h-4 text-slate-600 shrink-0" />
-        <p className="text-xs text-slate-700">
-          <span className="font-semibold text-slate-900">Shared Enterprise Database</span> — common relational schema often accessed across SOA services
+      <div className="max-w-lg mx-auto rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 flex items-center justify-center gap-3">
+        <Database className="w-4 h-4 text-slate-600 dark:text-slate-400 shrink-0" />
+        <p className="text-xs text-slate-700 dark:text-slate-300">
+          <span className="font-semibold text-slate-900 dark:text-slate-100">
+            Shared Enterprise Database
+          </span>{' '}
+          — common relational schema often accessed across SOA services
         </p>
       </div>
     </div>
@@ -644,7 +659,6 @@ function EventDrivenDiagram() {
 
   const toggleAnalytics = () => {
     if (analyticsPaused) {
-      // Resume & drain buffered lag
       setProcessedCount((prev) => ({
         ...prev,
         analytics: prev.analytics + analyticsLag,
@@ -659,7 +673,7 @@ function EventDrivenDiagram() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={emitEvent}
@@ -674,8 +688,8 @@ function EventDrivenDiagram() {
             onClick={toggleAnalytics}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
               analyticsPaused
-                ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
-                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950'
+                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
             }`}
           >
             {analyticsPaused ? (
@@ -692,57 +706,54 @@ function EventDrivenDiagram() {
           </button>
         </div>
 
-        <span className="font-mono text-xs text-slate-500 tabular-nums">
+        <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
           Total Events Published: {emittedCount}
         </span>
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 sm:p-6">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-          {/* Producer */}
-          <div className="md:col-span-3 rounded-xl border border-slate-300 bg-white p-4">
-            <p className="font-mono text-[10px] text-slate-500">Producer</p>
-            <p className="font-display text-sm font-semibold text-slate-900 mt-0.5">
+          <div className="md:col-span-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
+            <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">Producer</p>
+            <p className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
               Order Service
             </p>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Publishes immutable event &amp; returns HTTP 202 immediately
             </p>
           </div>
 
-          <div className="hidden md:flex md:col-span-1 justify-center text-slate-400">
+          <div className="hidden md:flex md:col-span-1 justify-center text-slate-400 dark:text-slate-500">
             <ArrowRight className="w-5 h-5" />
           </div>
 
-          {/* Event Broker */}
-          <div className="md:col-span-4 rounded-xl bg-slate-900 text-white p-4 space-y-2">
+          <div className="md:col-span-4 rounded-xl bg-slate-900 dark:bg-slate-800 border border-slate-800 dark:border-slate-700 text-white p-4 space-y-2">
             <p className="font-mono text-[10px] text-sky-300">Event Broker (Kafka Topic)</p>
             <p className="font-display text-sm font-semibold">orders.placed</p>
-            <div className="font-mono text-[11px] bg-slate-800 rounded-md px-2.5 py-1.5 text-slate-200 tabular-nums">
+            <div className="font-mono text-[11px] bg-slate-800 dark:bg-slate-950 rounded-md px-2.5 py-1.5 text-slate-200 tabular-nums">
               Offset #{emittedCount} · Partition Key: orderId
             </div>
           </div>
 
-          <div className="hidden md:flex md:col-span-1 justify-center text-slate-400">
+          <div className="hidden md:flex md:col-span-1 justify-center text-slate-400 dark:text-slate-500">
             <ArrowRight className="w-5 h-5" />
           </div>
 
-          {/* Independent Consumers */}
           <div className="md:col-span-3 space-y-2.5">
-            <div className="rounded-lg border border-emerald-500/60 bg-white p-3">
-              <p className="font-display text-xs font-semibold text-slate-900">
+            <div className="rounded-lg border border-emerald-500/60 bg-white dark:bg-slate-900 p-3">
+              <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                 Inventory Consumer
               </p>
-              <p className="font-mono text-[11px] text-emerald-700 mt-0.5 tabular-nums">
+              <p className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5 tabular-nums">
                 Processed: {processedCount.inventory} · Up to date
               </p>
             </div>
 
-            <div className="rounded-lg border border-emerald-500/60 bg-white p-3">
-              <p className="font-display text-xs font-semibold text-slate-900">
+            <div className="rounded-lg border border-emerald-500/60 bg-white dark:bg-slate-900 p-3">
+              <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                 Notification Consumer
               </p>
-              <p className="font-mono text-[11px] text-emerald-700 mt-0.5 tabular-nums">
+              <p className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5 tabular-nums">
                 Processed: {processedCount.email} · Up to date
               </p>
             </div>
@@ -750,16 +761,18 @@ function EventDrivenDiagram() {
             <div
               className={`rounded-lg border p-3 transition-colors ${
                 analyticsPaused
-                  ? 'border-amber-400 bg-amber-50/70'
-                  : 'border-emerald-500/60 bg-white'
+                  ? 'border-amber-400 dark:border-amber-600 bg-amber-50/70 dark:bg-amber-950/50'
+                  : 'border-emerald-500/60 bg-white dark:bg-slate-900'
               }`}
             >
-              <p className="font-display text-xs font-semibold text-slate-900">
+              <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                 Analytics Consumer
               </p>
               <p
                 className={`font-mono text-[11px] mt-0.5 tabular-nums ${
-                  analyticsPaused ? 'text-amber-800 font-medium' : 'text-emerald-700'
+                  analyticsPaused
+                    ? 'text-amber-800 dark:text-amber-300 font-medium'
+                    : 'text-emerald-700 dark:text-emerald-400'
                 }`}
               >
                 {analyticsPaused
@@ -782,14 +795,14 @@ function LldVsHldZoomDiagram() {
 
   return (
     <div className="space-y-4">
-      <div className="inline-flex items-center p-1 bg-slate-100 rounded-lg">
+      <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
         <button
           type="button"
           onClick={() => setZoom('hld')}
           className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
             zoom === 'hld'
-              ? 'bg-white text-slate-900 shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
           }`}
         >
           Macro View (HLD)
@@ -799,15 +812,15 @@ function LldVsHldZoomDiagram() {
           onClick={() => setZoom('lld')}
           className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
             zoom === 'lld'
-              ? 'bg-white text-slate-900 shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
           }`}
         >
           Micro View (LLD Inside Booking Service)
         </button>
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 sm:p-6">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
         {zoom === 'hld' ? (
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
             {[
@@ -821,21 +834,23 @@ function LldVsHldZoomDiagram() {
                 onClick={item.highlight ? () => setZoom('lld') : undefined}
                 className={`rounded-xl border p-4 ${
                   item.highlight
-                    ? 'bg-blue-50 border-blue-500 cursor-pointer hover:bg-blue-100/60 transition-colors'
-                    : 'bg-white border-slate-300'
+                    ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 cursor-pointer hover:bg-blue-100/60 dark:hover:bg-blue-900/60 transition-colors'
+                    : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'
                 }`}
               >
-                <p className="font-display text-xs font-semibold text-slate-900">
+                <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                   {item.title}
                 </p>
-                <p className="text-[11px] text-slate-600 mt-1">{item.detail}</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
+                  {item.detail}
+                </p>
               </div>
             ))}
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span className="font-medium text-blue-700">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-medium text-blue-700 dark:text-blue-400">
                 Zoomed Inside: BookingService
               </span>
               <span className="font-mono">UML Class &amp; Interface Collaboration</span>
@@ -861,17 +876,17 @@ function LldVsHldZoomDiagram() {
               ].map((cls) => (
                 <div
                   key={cls.name}
-                  className="rounded-xl border border-slate-300 bg-white overflow-hidden"
+                  className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden"
                 >
-                  <div className="px-3.5 py-2 bg-slate-50 border-b border-slate-200">
-                    <p className="font-mono text-[10px] text-slate-500">
+                  <div className="px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+                    <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
                       &laquo;{cls.stereotype}&raquo;
                     </p>
-                    <p className="font-display text-xs font-semibold text-slate-900">
+                    <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                       {cls.name}
                     </p>
                   </div>
-                  <div className="px-3.5 py-2.5 space-y-1 font-mono text-[11px] text-slate-600">
+                  <div className="px-3.5 py-2.5 space-y-1 font-mono text-[11px] text-slate-600 dark:text-slate-300">
                     {cls.members.map((m) => (
                       <p key={m}>{m}</p>
                     ))}
@@ -932,7 +947,7 @@ function LldFrameworkDiagram() {
   const stage = LLD_STAGES[selected];
 
   return (
-    <div className="blueprint-grid rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
+    <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
         {LLD_STAGES.map((item, idx) => {
           const isActive = idx === selected;
@@ -943,15 +958,15 @@ function LldFrameworkDiagram() {
               onClick={() => setSelected(idx)}
               className={`text-left rounded-xl border p-3 transition-all ${
                 isActive
-                  ? 'bg-slate-900 border-slate-900 text-white'
-                  : 'bg-white border-slate-200 text-slate-900 hover:border-slate-300'
+                  ? 'bg-slate-900 dark:bg-blue-600 border-slate-900 dark:border-blue-500 text-white'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600'
               }`}
             >
               <div className="flex items-center justify-between gap-1 font-mono text-[11px]">
-                <span className={isActive ? 'text-sky-300' : 'text-slate-400'}>
+                <span className={isActive ? 'text-sky-300 dark:text-blue-100' : 'text-slate-400 dark:text-slate-500'}>
                   {item.num}
                 </span>
-                <span className={isActive ? 'text-slate-300' : 'text-slate-500'}>
+                <span className={isActive ? 'text-slate-300 dark:text-blue-100' : 'text-slate-500 dark:text-slate-400'}>
                   {item.time}
                 </span>
               </div>
@@ -968,18 +983,20 @@ function LldFrameworkDiagram() {
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.16 }}
-        className="rounded-xl border border-slate-200 bg-white p-4 space-y-2"
+        className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 space-y-2"
       >
         <div className="flex items-center justify-between gap-2">
-          <p className="font-display text-sm font-semibold text-slate-900">
+          <p className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
             Stage {stage.num}: {stage.title}
           </p>
-          <span className="font-mono text-xs text-blue-700 tabular-nums">
+          <span className="font-mono text-xs text-blue-700 dark:text-blue-400 tabular-nums">
             Target budget: {stage.time}
           </span>
         </div>
-        <p className="text-sm text-slate-700 leading-relaxed">{stage.deliverable}</p>
-        <p className="text-xs text-slate-500 pt-1 border-t border-slate-100">
+        <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          {stage.deliverable}
+        </p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
           Example: {stage.example}
         </p>
       </motion.div>
@@ -992,33 +1009,31 @@ function LldFrameworkDiagram() {
 /* -------------------------------------------------------------------------- */
 function RequirementsActorsVisualDiagram() {
   return (
-    <div className="blueprint-grid rounded-xl border border-slate-200 p-5 sm:p-6">
+    <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        {/* Primary Actors */}
         <div className="md:col-span-3 space-y-3">
-          <p className="font-mono text-[11px] text-slate-500">Primary Actors</p>
+          <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">Primary Actors</p>
           {[
             { name: 'Customer', desc: 'Initiates search & booking' },
             { name: 'Theater Admin', desc: 'Configures shows & tiers' },
           ].map((actor) => (
             <div
               key={actor.name}
-              className="rounded-xl border border-slate-300 bg-white p-3 flex items-center gap-2.5"
+              className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 flex items-center gap-2.5"
             >
-              <Users className="w-4 h-4 text-blue-600 shrink-0" />
+              <Users className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
               <div>
-                <p className="font-display text-xs font-semibold text-slate-900">
+                <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                   {actor.name}
                 </p>
-                <p className="text-[11px] text-slate-500">{actor.desc}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{actor.desc}</p>
               </div>
             </div>
           ))}
         </div>
 
-        {/* System Boundary */}
-        <div className="md:col-span-6 rounded-2xl border-2 border-dashed border-slate-300 bg-white/90 p-4 space-y-3">
-          <p className="font-display text-xs font-semibold text-slate-900 text-center">
+        <div className="md:col-span-6 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 p-4 space-y-3">
+          <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100 text-center">
             Ticket Booking System Boundary
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1030,7 +1045,7 @@ function RequirementsActorsVisualDiagram() {
             ].map((uc) => (
               <div
                 key={uc}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-center text-xs font-medium text-slate-800"
+                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-center text-xs font-medium text-slate-800 dark:text-slate-200"
               >
                 {uc}
               </div>
@@ -1038,23 +1053,22 @@ function RequirementsActorsVisualDiagram() {
           </div>
         </div>
 
-        {/* Secondary Actors */}
         <div className="md:col-span-3 space-y-3">
-          <p className="font-mono text-[11px] text-slate-500">Secondary Actors</p>
+          <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">Secondary Actors</p>
           {[
             { name: 'Payment Gateway', desc: 'Authorizes card charges' },
             { name: 'Notification Service', desc: 'Dispatches e-ticket' },
           ].map((actor) => (
             <div
               key={actor.name}
-              className="rounded-xl border border-slate-300 bg-white p-3 flex items-center gap-2.5"
+              className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 flex items-center gap-2.5"
             >
-              <ShieldCheck className="w-4 h-4 text-slate-600 shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-slate-600 dark:text-slate-400 shrink-0" />
               <div>
-                <p className="font-display text-xs font-semibold text-slate-900">
+                <p className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100">
                   {actor.name}
                 </p>
-                <p className="text-[11px] text-slate-500">{actor.desc}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{actor.desc}</p>
               </div>
             </div>
           ))}
@@ -1100,7 +1114,7 @@ function DomainModelingDiagram() {
 
   return (
     <div className="space-y-4">
-      <div className="inline-flex items-center p-1 bg-slate-100 rounded-lg">
+      <div className="inline-flex flex-wrap items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-lg gap-1">
         {BOUNDED_CONTEXTS.map((ctx) => (
           <button
             key={ctx.id}
@@ -1108,8 +1122,8 @@ function DomainModelingDiagram() {
             onClick={() => setActiveId(ctx.id)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               ctx.id === activeId
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             {ctx.name}
@@ -1117,41 +1131,47 @@ function DomainModelingDiagram() {
         ))}
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4">
-        <div className="rounded-xl border-2 border-blue-500/70 bg-white p-4 space-y-4">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+        <div className="rounded-xl border-2 border-blue-500/70 bg-white dark:bg-slate-900 p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-blue-600" />
-              <p className="font-display text-sm font-semibold text-slate-900">
+              <Layers className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <p className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                 {active.root}
               </p>
             </div>
-            <span className="font-mono text-[11px] text-blue-700">
+            <span className="font-mono text-[11px] text-blue-700 dark:text-blue-400">
               Single Transactional Boundary
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <p className="font-mono text-[10px] text-slate-500">Internal Entities (Identity)</p>
+            <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3">
+              <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                Internal Entities (Identity)
+              </p>
               {active.entities.map((e) => (
-                <p key={e} className="font-display text-xs font-semibold text-slate-900 mt-1">
+                <p key={e} className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100 mt-1">
                   {e}
                 </p>
               ))}
             </div>
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <p className="font-mono text-[10px] text-slate-500">Immutable Value Objects</p>
+            <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3">
+              <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                Immutable Value Objects
+              </p>
               {active.values.map((v) => (
-                <p key={v} className="font-display text-xs font-semibold text-slate-900 mt-1">
+                <p key={v} className="font-display text-xs font-semibold text-slate-900 dark:text-slate-100 mt-1">
                   {v}
                 </p>
               ))}
             </div>
           </div>
 
-          <p className="text-xs text-slate-600 pt-2 border-t border-slate-100">
-            <span className="font-semibold text-slate-900">Enforced Invariant: </span>
+          <p className="text-xs text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <span className="font-semibold text-slate-900 dark:text-slate-100">
+              Enforced Invariant:{' '}
+            </span>
             {active.invariant}
           </p>
         </div>
@@ -1209,7 +1229,7 @@ function OopPillarsDiagram() {
 
   return (
     <div className="space-y-4">
-      <div className="inline-flex flex-wrap items-center p-1 bg-slate-100 rounded-lg gap-1">
+      <div className="inline-flex flex-wrap items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-lg gap-1">
         {OOP_PILLARS.map((item) => (
           <button
             key={item.id}
@@ -1217,8 +1237,8 @@ function OopPillarsDiagram() {
             onClick={() => setActiveId(item.id)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               item.id === activeId
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             {item.label}
@@ -1226,7 +1246,7 @@ function OopPillarsDiagram() {
         ))}
       </div>
 
-      <div className="blueprint-grid rounded-xl border border-slate-200 p-5 sm:p-6">
+      <div className="blueprint-grid rounded-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
         <motion.div
           key={pillar.id}
           initial={{ opacity: 0, y: 4 }}
@@ -1235,30 +1255,30 @@ function OopPillarsDiagram() {
           className="space-y-4"
         >
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-white">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 dark:bg-blue-600 text-white">
               <Icon className="w-4 h-4" />
             </span>
             <div>
-              <p className="font-display text-sm font-semibold text-slate-900">
+              <p className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                 {pillar.label}
               </p>
-              <p className="text-xs text-slate-500">{pillar.headline}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{pillar.headline}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-11 gap-3 items-center">
-            <div className="md:col-span-5 rounded-xl border border-slate-300 bg-white p-3.5 font-mono text-xs text-slate-800">
+            <div className="md:col-span-5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 font-mono text-xs text-slate-800 dark:text-slate-200">
               {pillar.diagramLeft}
             </div>
-            <div className="hidden md:flex md:col-span-1 justify-center text-blue-600">
+            <div className="hidden md:flex md:col-span-1 justify-center text-blue-600 dark:text-blue-400">
               <ArrowRight className="w-4 h-4" />
             </div>
-            <div className="md:col-span-5 rounded-xl border border-blue-300 bg-blue-50/70 p-3.5 font-mono text-xs text-blue-900">
+            <div className="md:col-span-5 rounded-xl border border-blue-300 dark:border-blue-700 bg-blue-50/70 dark:bg-blue-950/60 p-3.5 font-mono text-xs text-blue-900 dark:text-blue-200">
               {pillar.diagramRight}
             </div>
           </div>
 
-          <p className="text-xs text-slate-600 pt-2 border-t border-slate-200/80">
+          <p className="text-xs text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-200/80 dark:border-slate-800">
             {pillar.takeaway}
           </p>
         </motion.div>
