@@ -1,4 +1,13 @@
-import { ArrowLeft, ArrowRight, Compass, Layers, Check, AlertCircle } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Compass,
+  Layers,
+  Check,
+  AlertCircle,
+  Lightbulb,
+  CheckSquare,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { DesignTrack, findSubtopicContext } from '../data/curriculum';
 import { getLessonContent } from '../data/lessonsIndex';
@@ -64,6 +73,7 @@ export function TopicScaffoldView({
                 {lesson.diagramMode === 'interactive'
                   ? 'Interactive diagram'
                   : 'Visual diagram'}
+                {lesson.secondaryDiagram ? ' + bonus visual' : ''}
               </span>
               {lesson.javaSection && (
                 <>
@@ -73,15 +83,27 @@ export function TopicScaffoldView({
               )}
             </div>
 
-            <nav aria-label="On this page" className="flex items-center gap-4 text-xs font-medium text-slate-600">
-              <a href="#section-theory" className="hover:text-blue-700 transition-colors whitespace-nowrap">
+            <nav
+              aria-label="On this page"
+              className="flex items-center gap-4 text-xs font-medium text-slate-600"
+            >
+              <a
+                href="#section-theory"
+                className="hover:text-blue-700 transition-colors whitespace-nowrap"
+              >
                 01. Theory
               </a>
-              <a href="#section-diagram" className="hover:text-blue-700 transition-colors whitespace-nowrap">
-                02. Diagram
+              <a
+                href="#section-diagram"
+                className="hover:text-blue-700 transition-colors whitespace-nowrap"
+              >
+                02. Diagram{lesson.secondaryDiagram ? 's' : ''}
               </a>
               {lesson.javaSection && (
-                <a href="#section-java" className="hover:text-blue-700 transition-colors whitespace-nowrap">
+                <a
+                  href="#section-java"
+                  className="hover:text-blue-700 transition-colors whitespace-nowrap"
+                >
                   03. Java Code
                 </a>
               )}
@@ -97,20 +119,39 @@ export function TopicScaffoldView({
       {lesson ? (
         <div className="space-y-12">
           {/* -------------------------------------------------------------- */}
-          {/* SECTION 01: CONCEPT THEORY                                     */}
+          {/* SECTION 01: CONCEPT THEORY & INTUITION                         */}
           {/* -------------------------------------------------------------- */}
-          <section id="section-theory" className="scroll-mt-24 space-y-7">
+          <section id="section-theory" className="scroll-mt-24 space-y-8">
             <div className="space-y-3">
               <h2 className="font-display text-lg font-semibold text-slate-900">
                 01. Concept Theory
               </h2>
-              <p className="text-[15px] sm:text-base text-slate-700 leading-relaxed max-w-[72ch]">
+              <p className="text-[15px] sm:text-base text-slate-700 leading-relaxed max-w-[74ch]">
                 {lesson.summary}
               </p>
             </div>
 
+            {/* Intuitive Mental Model Callout (Hairline Surface, No Thick Left Accent Bar) */}
+            {lesson.mentalModel && (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <Lightbulb className="w-4 h-4 text-blue-600 shrink-0" />
+                  <h3 className="font-display text-sm font-semibold text-slate-900">
+                    Intuition: {lesson.mentalModel.title}
+                  </h3>
+                </div>
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  {lesson.mentalModel.analogy}
+                </p>
+                <p className="text-xs text-slate-600 pt-2 border-t border-slate-200/80">
+                  <span className="font-semibold text-slate-900">Core takeaway: </span>
+                  {lesson.mentalModel.takeaway}
+                </p>
+              </div>
+            )}
+
             {/* Key Concepts Grid (Whitespace + Hairlines, Zero Nested Cards) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-1">
               {lesson.concepts.map((concept, idx) => (
                 <div
                   key={concept.heading}
@@ -129,9 +170,48 @@ export function TopicScaffoldView({
               ))}
             </div>
 
+            {/* Optional Deep Dive / Practical Rules of Thumb */}
+            {lesson.deepDive && (
+              <div className="space-y-3 pt-1">
+                <div>
+                  <h3 className="font-display text-sm font-semibold text-slate-900">
+                    {lesson.deepDive.title}
+                  </h3>
+                  {lesson.deepDive.subtitle && (
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {lesson.deepDive.subtitle}
+                    </p>
+                  )}
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
+                  {lesson.deepDive.items.map((item) => (
+                    <div
+                      key={item.label}
+                      className="p-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 sm:gap-6"
+                    >
+                      <div className="space-y-1 flex-1">
+                        <p className="font-display text-sm font-semibold text-slate-900">
+                          {item.label}
+                        </p>
+                        <p className="text-sm text-slate-600 leading-relaxed">
+                          {item.detail}
+                        </p>
+                      </div>
+                      {item.metric && (
+                        <span className="font-mono text-xs font-medium text-blue-700 tabular-nums shrink-0">
+                          {item.metric}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Optional Structured Comparison Table */}
             {lesson.comparison && (
-              <div className="space-y-3 pt-2">
+              <div className="space-y-3 pt-1">
                 <h3 className="font-display text-sm font-semibold text-slate-900">
                   {lesson.comparison.title}
                 </h3>
@@ -169,7 +249,7 @@ export function TopicScaffoldView({
             )}
 
             {/* When to Use & Trade-offs */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-1">
               <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
                 <h3 className="font-display text-sm font-semibold text-slate-900 flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -203,31 +283,57 @@ export function TopicScaffoldView({
           </section>
 
           {/* -------------------------------------------------------------- */}
-          {/* SECTION 02: INTERACTIVE OR VISUAL ARCHITECTURE DIAGRAM         */}
+          {/* SECTION 02: INTERACTIVE OR VISUAL ARCHITECTURE DIAGRAM(S)      */}
           {/* -------------------------------------------------------------- */}
           <section
             id="section-diagram"
-            className="scroll-mt-24 pt-8 border-t border-slate-200 space-y-4"
+            className="scroll-mt-24 pt-8 border-t border-slate-200 space-y-6"
           >
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-display text-lg font-semibold text-slate-900">
-                  02. {lesson.diagramTitle}
-                </h2>
-                <span className="font-mono text-xs text-slate-500">
-                  {lesson.diagramMode === 'interactive'
-                    ? 'Interactive Exploration'
-                    : 'Visual Architecture Schematic'}
-                </span>
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-display text-lg font-semibold text-slate-900">
+                    02. {lesson.diagramTitle}
+                  </h2>
+                  <span className="font-mono text-xs text-slate-500">
+                    {lesson.diagramMode === 'interactive'
+                      ? 'Interactive Exploration'
+                      : 'Visual Architecture Schematic'}
+                  </span>
+                </div>
+                <p className="text-sm text-slate-600 max-w-[72ch]">
+                  {lesson.diagramCaption}
+                </p>
               </div>
-              <p className="text-sm text-slate-600 max-w-[70ch]">
-                {lesson.diagramCaption}
-              </p>
+
+              <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+                <TopicDiagram diagramId={lesson.diagramId} />
+              </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
-              <TopicDiagram diagramId={lesson.diagramId} />
-            </div>
+            {lesson.secondaryDiagram && (
+              <div className="space-y-4 pt-4">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="font-display text-base font-semibold text-slate-900">
+                      {lesson.secondaryDiagram.diagramTitle}
+                    </h3>
+                    <span className="font-mono text-xs text-slate-500">
+                      {lesson.secondaryDiagram.diagramMode === 'interactive'
+                        ? 'Interactive Exploration'
+                        : 'Reference Visual'}
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-600 max-w-[72ch]">
+                    {lesson.secondaryDiagram.diagramCaption}
+                  </p>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+                  <TopicDiagram diagramId={lesson.secondaryDiagram.diagramId} />
+                </div>
+              </div>
+            )}
           </section>
 
           {/* -------------------------------------------------------------- */}
@@ -242,12 +348,32 @@ export function TopicScaffoldView({
                 <h2 className="font-display text-lg font-semibold text-slate-900">
                   03. {lesson.javaSection.title}
                 </h2>
-                <p className="text-sm text-slate-600 max-w-[70ch]">
+                <p className="text-sm text-slate-600 max-w-[72ch]">
                   {lesson.javaSection.description}
                 </p>
               </div>
 
               <JavaCodeBlock files={lesson.javaSection.files} />
+            </section>
+          )}
+
+          {/* Optional Design Review / Interview Checkpoints */}
+          {lesson.interviewChecklist && lesson.interviewChecklist.length > 0 && (
+            <section className="pt-8 border-t border-slate-200 space-y-3">
+              <h2 className="font-display text-sm font-semibold text-slate-900 flex items-center gap-2">
+                <CheckSquare className="w-4 h-4 text-blue-600 shrink-0" />
+                <span>Design Review &amp; Interview Checkpoints</span>
+              </h2>
+              <ul className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-600">
+                {lesson.interviewChecklist.map((point) => (
+                  <li
+                    key={point}
+                    className="bg-white border border-slate-200 rounded-xl px-4 py-3 leading-relaxed"
+                  >
+                    {point}
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
         </div>

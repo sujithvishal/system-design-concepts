@@ -18,6 +18,25 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { LessonDiagramId } from '../types/lesson';
+import {
+  LayeredArchDiagram,
+  HexagonalArchDiagram,
+  DddBoundedContextDiagram,
+  ApiGatewayPipelineDiagram,
+  BffPatternDiagram,
+  FunctionalNonFunctionalDiagram,
+  BackOfEnvelopeDiagram,
+  TailLatencyDiagram,
+  LatencyNumbersVisualDiagram,
+  SpofBottlenecksDiagram,
+} from './diagrams/HldUnit1Diagrams';
+import {
+  ClassRelationshipsDiagram,
+  InterfacesAbstractDiagram,
+  UmlClassCardinalityDiagram,
+  UmlSequenceDiagram,
+  UmlStateMachineDiagram,
+} from './diagrams/LldUnit2Diagrams';
 
 interface TopicDiagramProps {
   diagramId: LessonDiagramId;
@@ -35,6 +54,26 @@ export function TopicDiagram({ diagramId }: TopicDiagramProps) {
       return <SoaVisualDiagram />;
     case 'hld-event-driven':
       return <EventDrivenDiagram />;
+    case 'hld-layered-arch':
+      return <LayeredArchDiagram />;
+    case 'hld-hexagonal-arch':
+      return <HexagonalArchDiagram />;
+    case 'hld-ddd':
+      return <DddBoundedContextDiagram />;
+    case 'hld-api-gateway-pattern':
+      return <ApiGatewayPipelineDiagram />;
+    case 'hld-bff-pattern':
+      return <BffPatternDiagram />;
+    case 'hld-functional-non-functional':
+      return <FunctionalNonFunctionalDiagram />;
+    case 'hld-back-of-envelope':
+      return <BackOfEnvelopeDiagram />;
+    case 'hld-tail-latency':
+      return <TailLatencyDiagram />;
+    case 'hld-tail-latency-numbers':
+      return <LatencyNumbersVisualDiagram />;
+    case 'hld-spof-bottlenecks':
+      return <SpofBottlenecksDiagram />;
     case 'lld-vs-hld':
       return <LldVsHldZoomDiagram />;
     case 'lld-framework':
@@ -45,6 +84,16 @@ export function TopicDiagram({ diagramId }: TopicDiagramProps) {
       return <DomainModelingDiagram />;
     case 'lld-oop-pillars':
       return <OopPillarsDiagram />;
+    case 'lld-class-relationships':
+      return <ClassRelationshipsDiagram />;
+    case 'lld-interfaces-abstract':
+      return <InterfacesAbstractDiagram />;
+    case 'lld-uml-class':
+      return <UmlClassCardinalityDiagram />;
+    case 'lld-uml-sequence':
+      return <UmlSequenceDiagram />;
+    case 'lld-uml-state-machine':
+      return <UmlStateMachineDiagram />;
   }
 }
 
