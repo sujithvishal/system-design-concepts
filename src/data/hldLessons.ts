@@ -11,6 +11,13 @@ export const HLD_LESSONS: Record<string, LessonContent> = {
       'Switch between Monolithic and Microservices topology, then simulate a Payments service crash to compare blast radius and scaling boundaries.',
     summary:
       'Architectural style determines how code is organized, deployed, scaled, and isolated when failures occur. A monolith packages all domain modules into a single deployable unit backed by one shared database, whereas microservices decompose the system into independently deployable services owning their own data.',
+    mentalModel: {
+      title: 'One Big Kitchen vs. a Food Court',
+      analogy:
+        'A monolith is one big kitchen: every chef shares the same space, fridge, and gas line, so a fire at the grill station stops the whole kitchen. Microservices are a food court: each stall has its own staff and fridge, so one stall closing does not stop the others—but putting together a combo meal across stalls now takes coordination.',
+      takeaway:
+        'Split into services only where independent scaling, deploys, and failure isolation are worth the new cost of coordinating over the network.',
+    },
     concepts: [
       {
         heading: 'Deployment & Scaling Granularity',
@@ -59,6 +66,12 @@ export const HLD_LESSONS: Record<string, LessonContent> = {
     tradeoffs: [
       'Microservices replace simple in-memory function calls with partial network failures, retries, serialization overhead, and distributed debugging.',
       'Poorly drawn microservice boundaries create a "distributed monolith" where services must still be deployed in lockstep—the worst of both worlds.',
+    ],
+    interviewChecklist: [
+      'Default to a modular monolith and name the concrete trigger for extracting a service (deploy contention between teams, or one module with a very different scaling profile).',
+      'State that each microservice owns its database, and explain how data stays consistent without cross-service ACID transactions (Saga, Outbox, events).',
+      'Call out the distributed monolith smell: services that must be released together or that share one database.',
+      'Mention what every remote call now needs—timeouts, retries with backoff, and a fallback—as shown in the Java example above.',
     ],
     javaSection: {
       title: 'Java Implementation: Service Boundary & Fault-Isolated Client',
@@ -134,6 +147,13 @@ public class OrderServiceBoundary {
       'Click any replica node to toggle it offline and observe how the coordinator maintains quorum (W = 2 of 3) or rejects writes when quorum is lost.',
     summary:
       'A distributed system is a collection of independent networked machines that coordinate via message passing to appear to end users as a single coherent system. Designing them requires embracing partial failures, unbounded network delays, and clock skew as normal operating conditions.',
+    mentalModel: {
+      title: 'A Group Project Over Chat',
+      analogy:
+        'You message a teammate and get no reply. They might be asleep, their phone might be dead, or they may have finished the task and the reply is stuck in transit—you cannot tell which. So you plan for all three: keep copies of the work with several teammates, and treat a decision as final once a majority has agreed.',
+      takeaway:
+        'Treat a timeout as "unknown", not "failed", and use replication with majority quorums so the system keeps working while some nodes are slow or gone.',
+    },
     concepts: [
       {
         heading: 'Partial Failures & Non-Determinism',
@@ -155,6 +175,12 @@ public class OrderServiceBoundary {
     tradeoffs: [
       'Network partitions force hard choices between strong consistency (rejecting writes on minority sides) and high availability (accepting potentially divergent writes).',
       'Operational complexity rises sharply: consensus protocols, idempotent retries, clock skew, and distributed debugging become first-class concerns.',
+    ],
+    interviewChecklist: [
+      'Explain why a timeout is ambiguous, and why that makes retries unsafe unless the operation is idempotent.',
+      'Walk through R + W > N with numbers: N = 3, W = 2, R = 2 means every read overlaps at least one replica holding the latest write.',
+      'Describe how failures are detected (heartbeats, gossip) and how you avoid false alarms from GC pauses or brief packet loss.',
+      'Connect to CAP: during a network partition, say whether your system rejects writes (consistency) or accepts them (availability).',
     ],
     javaSection: {
       title: 'Java Implementation: Quorum Write Coordinator',
@@ -223,6 +249,13 @@ public class QuorumWriteCoordinator {
       'Step through each network phase from browser URL entry to rendered response to see how clients and servers decouple presentation from state.',
     summary:
       'Client-Server architecture partitions an application into two distinct roles: clients that initiate requests and render user interfaces, and servers that listen for incoming connections, enforce business logic, and manage persistent state.',
+    mentalModel: {
+      title: 'The Bank Customer and the Teller',
+      analogy:
+        'You (the client) fill in a request slip and hand it to a teller (the server). The teller checks your ID, applies the rules of the bank, and updates the ledger—you never walk into the vault yourself. Because your account lives in the shared records of the bank and not in one teller\'s memory, any free teller can serve you next time.',
+      takeaway:
+        'Clients ask and display; servers decide and store. Keeping servers stateless lets any instance handle any request, which is what makes them easy to scale.',
+    },
     concepts: [
       {
         heading: 'Clear Separation of Concerns',
@@ -244,6 +277,12 @@ public class QuorumWriteCoordinator {
     tradeoffs: [
       'The server tier becomes a potential bottleneck and single point of failure unless paired with load balancers, horizontal scaling, and caching.',
       'Every user action that requires server state incurs network round-trip latency compared to purely local-first or peer-to-peer workflows.',
+    ],
+    interviewChecklist: [
+      'Never trust the client: re-validate input and check authorization on the server even if the UI already did.',
+      'Say where session state lives (JWT or a shared store like Redis) and why that keeps servers stateless behind a load balancer.',
+      'Show how you remove the server as a single point of failure: multiple instances, a load balancer, and caching.',
+      'Choose thin vs. thick clients deliberately: server-rendered pages for simple devices and SEO, SPAs or mobile apps for rich interactive UX.',
     ],
     javaSection: {
       title: 'Java Implementation: Minimal Stateless HTTP Server & Client',
@@ -336,6 +375,13 @@ public class ApiClientExample {
       'Coarse-grained enterprise services communicate through a centralized Enterprise Service Bus (ESB) that handles protocol mediation, transformation, and service lookup.',
     summary:
       'Service-Oriented Architecture (SOA) structures enterprise software as coarse-grained, reusable business services exposed via standardized contracts and typically orchestrated through a centralized Enterprise Service Bus (ESB).',
+    mentalModel: {
+      title: 'The Office Switchboard Operator',
+      analogy:
+        'In an old office, every call goes through a central switchboard operator who finds the right extension, translates between departments, and checks who is allowed to call whom. That makes it easy to connect many departments—but when the operator is busy or out sick, nobody can reach anyone.',
+      takeaway:
+        'SOA puts integration logic in a central bus (smart pipe); microservices move it into the services themselves (smart endpoints, dumb pipes).',
+    },
     concepts: [
       {
         heading: 'Centralized Enterprise Service Bus (ESB)',
@@ -379,6 +425,12 @@ public class ApiClientExample {
     tradeoffs: [
       'The ESB frequently becomes a single point of failure, performance bottleneck, and organizational chokepoint when every change requires bus team approval.',
       'Shared databases across SOA services introduce hidden coupling during schema upgrades.',
+    ],
+    interviewChecklist: [
+      'Define the ESB in one line: a central layer that routes messages, translates protocols and formats, and enforces security between services.',
+      'Contrast smart pipes (SOA) with smart endpoints and dumb pipes (microservices).',
+      'Point out that the ESB can become both a single point of failure and an organizational bottleneck.',
+      'Know when SOA still fits: large enterprises integrating legacy systems (mainframes, ERP, CRM) that speak different protocols.',
     ],
     javaSection: {
       title: 'Java Implementation: Service Registry & ESB Router',
@@ -432,6 +484,13 @@ public class EnterpriseServiceBus {
       'Emit an OrderPlaced event to watch parallel fan-out across decoupled consumers. Pause a consumer to observe how the broker buffers unprocessed events.',
     summary:
       'Event-Driven Architecture (EDA) decouples producers from consumers by communicating state changes as immutable domain events through an intermediary broker. Producers publish facts about what happened without knowing which downstream services will react.',
+    mentalModel: {
+      title: 'Posting in the Group Chat',
+      analogy:
+        'Instead of phoning four friends one by one to share news, you post it once in a group chat and get on with your day. Each friend reads and reacts when they are free, and if someone is offline, the message waits for them. You do not need to know who is in the group or what they will do with the news.',
+      takeaway:
+        'Producers publish facts about what happened; consumers react independently. You gain decoupling and buffering, and you take on duplicates, ordering, and eventual consistency.',
+    },
     concepts: [
       {
         heading: 'Temporal & Spatial Decoupling',
@@ -453,6 +512,12 @@ public class EnterpriseServiceBus {
     tradeoffs: [
       'Debugging end-to-end flows is harder than linear stack traces; correlation IDs and distributed tracing are mandatory.',
       'Systems become eventually consistent, requiring careful UI/UX handling and dead-letter queues (DLQs) for poison-pill events.',
+    ],
+    interviewChecklist: [
+      'Name events as past-tense facts (OrderPlaced, PaymentCaptured), not commands (SendEmail).',
+      'Make every consumer idempotent: at-least-once delivery means the same event can arrive twice.',
+      'Partition by a key such as orderId so events for the same entity are processed in order.',
+      'Plan for failure: retries with backoff, a dead-letter queue for poison messages, and correlation IDs for tracing.',
     ],
     javaSection: {
       title: 'Java Implementation: Async Event Bus with Idempotent Consumer',
