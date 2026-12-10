@@ -572,7 +572,13 @@ public class IdempotentInventoryConsumer {
             // Duplicate redelivery detected: safely ignore without double-reserving stock
             return;
         }
-        reserveStock(event.orderId());
+        try {
+            reserveStock(event.orderId());
+        } catch (RuntimeException e) {
+            // Work failed: forget this eventId so the broker's redelivery is processed, not skipped
+            processedEventIds.remove(event.eventId());
+            throw e;
+        }
     }
 
     private void reserveStock(String orderId) {
