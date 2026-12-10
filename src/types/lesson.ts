@@ -21,6 +21,12 @@ export interface MentalModel {
   takeaway: string;
 }
 
+export interface SimpleExplanation {
+  example: string;
+  points: ConceptPoint[];
+  remember: string;
+}
+
 export interface DeepDiveItem {
   label: string;
   detail: string;
@@ -71,6 +77,7 @@ export interface LessonContent {
   secondaryDiagram?: SecondaryDiagram;
   summary: string;
   mentalModel?: MentalModel;
+  simpleExplanation?: SimpleExplanation;
   concepts: ConceptPoint[];
   deepDive?: {
     title: string;

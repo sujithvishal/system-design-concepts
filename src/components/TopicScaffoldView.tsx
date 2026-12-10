@@ -13,6 +13,7 @@ import { DesignTrack, findSubtopicContext } from '../data/curriculum';
 import { getLessonContent } from '../data/lessonsIndex';
 import { TopicDiagram } from './TopicDiagrams';
 import { JavaCodeBlock } from './JavaCodeBlock';
+import { SimpleExplanationToggle } from './SimpleExplanationToggle';
 
 interface TopicScaffoldViewProps {
   activeTrack: DesignTrack;
@@ -147,6 +148,10 @@ export function TopicScaffoldView({
                   {lesson.mentalModel.takeaway}
                 </p>
               </div>
+            )}
+
+            {lesson.simpleExplanation && (
+              <SimpleExplanationToggle explanation={lesson.simpleExplanation} />
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-1">
