@@ -18,6 +18,34 @@ export const HLD_LESSONS: Record<string, LessonContent> = {
       takeaway:
         'Split into services only where independent scaling, deploys, and failure isolation are worth the new cost of coordinating over the network.',
     },
+    simpleExplanation: {
+      example:
+        'Picture a food delivery app: customers order, restaurants cook, riders deliver, and someone has to take the payment. The question is how you package the backend code for all of that.',
+      points: [
+        {
+          heading: 'What each one is',
+          body: 'A monolith is one big app: orders, payments, menus, and riders live in one codebase, ship together, and share one database. Microservices are many small apps (Order, Payment, Rider), each deployed on its own with its own database.',
+        },
+        {
+          heading: 'Scaling',
+          body: 'At dinner rush only ordering is busy. With a monolith you must run more copies of the whole app. With microservices you add copies of just the Order service.',
+        },
+        {
+          heading: 'Data',
+          body: 'In a monolith, "save the order and charge the card" can be one database transaction: both happen or neither does. Microservices lose that, so you need patterns like Saga to keep services in sync.',
+        },
+        {
+          heading: 'Failures',
+          body: 'If payment code leaks memory in a monolith, the whole app goes down. With microservices only Payments goes down, and people can still browse menus.',
+        },
+        {
+          heading: 'Where to start',
+          body: 'Begin with a well-organized (modular) monolith. Split out a service later, when team size or traffic actually forces it.',
+        },
+      ],
+      remember:
+        'If your "microservices" still have to be deployed together, you have built a distributed monolith: the pain of both and the benefits of neither.',
+    },
     concepts: [
       {
         heading: 'Deployment & Scaling Granularity',
@@ -154,6 +182,30 @@ public class OrderServiceBoundary {
       takeaway:
         'Treat a timeout as "unknown", not "failed", and use replication with majority quorums so the system keeps working while some nodes are slow or gone.',
     },
+    simpleExplanation: {
+      example:
+        'Once the food delivery app runs on many machines, those machines have to work together over a network and still look like one app to the user.',
+      points: [
+        {
+          heading: 'A timeout is a mystery',
+          body: 'If another machine does not answer, it might be down, the message might be lost, or the work might be done and only the reply is late. You cannot tell which.',
+        },
+        {
+          heading: 'Keep copies',
+          body: 'Store the same data on several machines (say 3), so losing one machine does not lose any data.',
+        },
+        {
+          heading: 'Majority wins (quorum)',
+          body: 'With 3 copies, a write counts once 2 machines confirm it, and a read asks 2 machines. Since 2 + 2 is more than 3, at least one machine you read from has the latest write. That is the rule R + W > N.',
+        },
+        {
+          heading: 'Heartbeats',
+          body: 'Machines keep pinging each other to say "I am alive". Miss a few pings and you are marked down—but a machine that is only paused for a moment can be wrongly marked dead.',
+        },
+      ],
+      remember:
+        'If the network splits, you have to choose: refuse writes to stay correct, or accept writes and risk the copies disagreeing.',
+    },
     concepts: [
       {
         heading: 'Partial Failures & Non-Determinism',
@@ -255,6 +307,30 @@ public class QuorumWriteCoordinator {
         'You (the client) fill in a request slip and hand it to a teller (the server). The teller checks your ID, applies the rules of the bank, and updates the ledger—you never walk into the vault yourself. Because your account lives in the shared records of the bank and not in one teller\'s memory, any free teller can serve you next time.',
       takeaway:
         'Clients ask and display; servers decide and store. Keeping servers stateless lets any instance handle any request, which is what makes them easy to scale.',
+    },
+    simpleExplanation: {
+      example:
+        'In the food delivery app, the app on your phone is the client and the company backend is the server.',
+      points: [
+        {
+          heading: 'Who does what',
+          body: 'The client shows screens and takes your input. The server is the source of truth: login, permissions, prices, and the database.',
+        },
+        {
+          heading: 'Never trust the client',
+          body: 'Apps and browsers can be tampered with, so the server checks everything again, even if the app already checked it.',
+        },
+        {
+          heading: 'Thin vs. thick clients',
+          body: 'A thin client gets a ready-made page from the server and just shows it. A thick client (a React or mobile app) does most of the work itself and only fetches data as JSON.',
+        },
+        {
+          heading: 'Servers that forget you',
+          body: 'The server does not remember you between requests; your login travels in a token or sits in a shared store like Redis. That way any server copy can handle your next request, which makes scaling easy.',
+        },
+      ],
+      remember:
+        'One server can become the bottleneck, so real systems run many copies behind a load balancer.',
     },
     concepts: [
       {
@@ -382,6 +458,30 @@ public class ApiClientExample {
       takeaway:
         'SOA puts integration logic in a central bus (smart pipe); microservices move it into the services themselves (smart endpoints, dumb pipes).',
     },
+    simpleExplanation: {
+      example:
+        'SOA is the older (2000s) enterprise way of splitting software into services, from before microservices became popular. Think of a big bank or airline connecting decades of systems.',
+      points: [
+        {
+          heading: 'A few big shared services',
+          body: 'Instead of many small services, SOA has a few big ones (Customer, Billing) that the whole company reuses.',
+        },
+        {
+          heading: 'One central hub',
+          body: 'Services talk through an Enterprise Service Bus (ESB) that routes messages, converts formats like XML to JSON, and checks security.',
+        },
+        {
+          heading: 'Smart pipe vs. smart endpoints',
+          body: 'In SOA the bus is the smart part. Microservices flip it: the services hold the logic, and the connection between them is plain HTTP or Kafka.',
+        },
+        {
+          heading: 'Shared database',
+          body: 'SOA services often share one database, so one team changing a table can break another team.',
+        },
+      ],
+      remember:
+        'The ESB can become a bottleneck—technically, because everything flows through it, and for people, because every change has to go through the bus team.',
+    },
     concepts: [
       {
         heading: 'Centralized Enterprise Service Bus (ESB)',
@@ -490,6 +590,30 @@ public class EnterpriseServiceBus {
         'Instead of phoning four friends one by one to share news, you post it once in a group chat and get on with your day. Each friend reads and reacts when they are free, and if someone is offline, the message waits for them. You do not need to know who is in the group or what they will do with the news.',
       takeaway:
         'Producers publish facts about what happened; consumers react independently. You gain decoupling and buffering, and you take on duplicates, ordering, and eventual consistency.',
+    },
+    simpleExplanation: {
+      example:
+        'You place an order in the food delivery app. Instead of the Order service calling the kitchen, SMS, and analytics services one by one, it announces "OrderPlaced" and moves on.',
+      points: [
+        {
+          heading: 'Announce, do not call',
+          body: 'The Order service publishes the event to a broker (Kafka, RabbitMQ). The restaurant, notification, and analytics services each pick it up and react on their own.',
+        },
+        {
+          heading: 'Nobody waits',
+          body: 'If the SMS service is down for five minutes, orders still work. The broker holds the event and SMS catches up later. Traffic spikes wait in the queue instead of crushing the database.',
+        },
+        {
+          heading: 'Duplicates happen',
+          body: 'The broker may deliver the same event twice. Consumers remember which event IDs they already handled, so doing it twice has the same effect as doing it once (idempotency).',
+        },
+        {
+          heading: 'Keep each order in order',
+          body: 'Send all events for one order to the same partition, so "placed, paid, delivered" never arrive scrambled.',
+        },
+      ],
+      remember:
+        'Things become eventually consistent—the SMS may arrive a few seconds after the order is confirmed—and debugging needs correlation IDs to follow one order across services.',
     },
     concepts: [
       {
