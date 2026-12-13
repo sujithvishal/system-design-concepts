@@ -18,6 +18,34 @@ export const HLD_UNIT1_LESSONS: Record<string, LessonContent> = {
       takeaway:
         'Horizontal boundaries isolate technical change: swapping your HTTP framework or SQL driver should never force rewrites of core pricing or eligibility rules.',
     },
+    simpleExplanation: {
+      example:
+        'Think about how the food delivery app handles "place order" inside one backend. The request passes through a few floors, and each floor has exactly one job.',
+      points: [
+        {
+          heading: 'The floors',
+          body: 'Presentation talks to the outside world (reads the request, sends the response). Business holds the rules (is the restaurant open? what is the total?). Persistence talks to the database. Each floor only talks to the one below it.',
+        },
+        {
+          heading: 'Why bother',
+          body: 'A change stays on one floor. Moving from MySQL to Postgres touches only the persistence floor; the pricing rules do not change at all.',
+        },
+        {
+          heading: 'Strict vs. relaxed',
+          body: 'Strict means every request walks down every floor. Relaxed lets simple reads skip a floor that would only pass the data along.',
+        },
+        {
+          heading: 'Do not hand out database rows',
+          body: 'The controller returns its own response object (a DTO), not the raw database record, so internal fields never leak out by accident.',
+        },
+        {
+          heading: 'The sinkhole smell',
+          body: 'If most requests pass straight through the business floor without any rule being applied, that floor is adding work without adding value.',
+        },
+      ],
+      remember:
+        'Adding one field often means touching every floor (request, service, entity, migration). That is the price of clean separation.',
+    },
     concepts: [
       {
         heading: 'Strict (Closed) vs. Relaxed (Open) Layers',
@@ -159,6 +187,34 @@ public class LayeredOrderSlice {
         'Your laptop motherboard (Domain Core) defines a strict USB-C contract (Port). Whether you plug in a monitor, SSD, charger, or test rig (Adapters), the motherboard neither knows nor cares about the hardware vendor inside the cable.',
       takeaway:
         'Dependencies always point INWARD toward the domain. Databases and web frameworks become replaceable plugins rather than the center of your universe.',
+    },
+    simpleExplanation: {
+      example:
+        'Imagine the core rules of the food delivery app (how an order is priced, when a refund is allowed) living in a box that knows nothing about the web, the database, or the payment company.',
+      points: [
+        {
+          heading: 'Rules in the middle',
+          body: 'Business rules sit in the center and use plain code only: no web framework, no SQL, no payment SDK.',
+        },
+        {
+          heading: 'Ports are sockets',
+          body: 'The core says what it needs as interfaces, like "save an order" or "charge a card". These interfaces are the ports.',
+        },
+        {
+          heading: 'Adapters plug in',
+          body: 'Real technology plugs into those ports: a Postgres adapter, a payment-provider adapter, a REST controller. To switch payment providers, you write a new adapter and the core does not change.',
+        },
+        {
+          heading: 'Two sides',
+          body: 'Driving adapters call into the app (a REST endpoint, a CLI, a Kafka consumer). Driven adapters are called by the app (the database, payments, email).',
+        },
+        {
+          heading: 'Fast tests',
+          body: 'Plug in an in-memory adapter instead of a real database and you can test every business rule in milliseconds.',
+        },
+      ],
+      remember:
+        'Dependencies point inward: the database code depends on the core, never the other way round. It costs extra mapping code, so skip it for simple CRUD apps.',
     },
     concepts: [
       {
@@ -322,6 +378,34 @@ public class InMemoryAccountAdapter implements TransferDomainPorts.AccountReposi
       takeaway:
         'Bounded Contexts are the sharpest tool in system design for drawing clean microservice and module boundaries.',
     },
+    simpleExplanation: {
+      example:
+        'In a food delivery company, "order" means different things to different teams. To the app team it is a cart with coupons, to the kitchen it is a list of dishes to cook, and to finance it is an invoice with tax.',
+      points: [
+        {
+          heading: 'Do not force one model',
+          body: 'One giant Order class that tries to suit every team becomes a messy object nobody fully understands, and every team keeps breaking it.',
+        },
+        {
+          heading: 'Bounded contexts',
+          body: 'Draw a boundary around each area of the business (Ordering, Kitchen, Billing). Inside each boundary, "order" has one clear meaning and its own model.',
+        },
+        {
+          heading: 'Speak the same words',
+          body: 'Developers and business people use the same words (the ubiquitous language) in meetings and in code, so nothing gets lost in translation.',
+        },
+        {
+          heading: 'Translate at the border',
+          body: 'When your clean context talks to a messy old system, an anti-corruption layer translates its strange field names into your own words before they get in.',
+        },
+        {
+          heading: 'Aggregates',
+          body: 'Group things that must change together (an order and its items) under one root object, and change only one such group per transaction.',
+        },
+      ],
+      remember:
+        'Bounded contexts are a great guide for where to split services. For a simple CRUD app, full DDD is overkill.',
+    },
     concepts: [
       {
         heading: 'Strategic DDD: Subdomains & Bounded Contexts',
@@ -445,6 +529,30 @@ public class FulfillmentAclTranslator {
         'Passengers (Client requests) do not walk directly onto airplane tarmac gates (Microservices). Everyone passes through one unified terminal that checks passports (JWT Auth), limits crowd flow (Rate Limiting), logs entry (Tracing), and directs them to the right departure gate (Routing).',
       takeaway:
         'Centralizing edge security and traffic policies once at the gateway eliminates duplicating auth and throttling libraries across 40+ services.',
+    },
+    simpleExplanation: {
+      example:
+        'The food delivery app has dozens of backend services. Instead of the phone app talking to each one directly, every request goes through one front door: the API gateway.',
+      points: [
+        {
+          heading: 'One front door',
+          body: 'The app only knows one address. The gateway looks at the path (/orders, /restaurants) and sends each request to the right service.',
+        },
+        {
+          heading: 'Checks happen once',
+          body: 'The gateway checks login tokens, slows down clients sending too many requests (rate limiting), and adds a tracking ID, so no service has to repeat this work.',
+        },
+        {
+          heading: 'Fail fast',
+          body: 'A bad token gets a 401 and a flood of requests gets a 429 right at the door, before any service spends effort on them.',
+        },
+        {
+          heading: 'Keep it thin',
+          body: 'No business rules in the gateway. Once it starts deciding prices or refunds, it turns into a new monolith that everything depends on.',
+        },
+      ],
+      remember:
+        'Every request now passes through the gateway, so run several copies behind a load balancer; otherwise the front door becomes a single point of failure.',
     },
     concepts: [
       {
@@ -586,6 +694,34 @@ public class ApiGatewayPipeline {
         'A runner grabbing a quick snack (Mobile on 4G) needs a compact protein bar in one trip. A banquet host (Desktop Analytics Web App) needs a full 12-course spread with charts. Giving both the exact same giant buffet tray either wastes bandwidth on mobile or starves the desktop UI.',
       takeaway:
         'BFFs push client-specific payload shaping and multi-service fan-out onto fast datacenter networks, leaving mobile and web apps slim and snappy.',
+    },
+    simpleExplanation: {
+      example:
+        'The food delivery company has a phone app for customers and a website for restaurant partners. The phone screen needs a small, quick answer; the partner dashboard wants lots of detail.',
+      points: [
+        {
+          heading: 'One backend per kind of screen',
+          body: 'Instead of one generic API for everyone, each frontend gets its own small backend: a Mobile BFF and a Web BFF.',
+        },
+        {
+          heading: 'One call instead of five',
+          body: 'To show a restaurant page, the phone would otherwise call the menu, prices, reviews, offers, and delivery-time services over a slow mobile network. The BFF makes those calls in parallel inside the data center and returns one small response.',
+        },
+        {
+          heading: 'Only what the screen shows',
+          body: 'The Mobile BFF drops heavy fields the phone never displays, saving data and battery.',
+        },
+        {
+          heading: 'Owned by the frontend team',
+          body: 'The mobile team changes its BFF whenever the app screen changes, without waiting for the core backend teams.',
+        },
+        {
+          heading: 'Fail softly',
+          body: 'If reviews are slow, the BFF still returns the menu and prices and simply leaves the reviews out.',
+        },
+      ],
+      remember:
+        'A BFF only gathers and shapes data; real business rules (payments, stock) stay in the core services. The gateway and the BFFs work together, they do not replace each other.',
     },
     concepts: [
       {
