@@ -321,6 +321,10 @@ public class TransferDomainPorts {
             if (amount.signum() <= 0) {
                 throw new IllegalArgumentException("Transfer amount must be positive");
             }
+            if (fromId.equals(toId)) {
+                // Without this check, the credit below overwrites the debit and creates money
+                throw new IllegalArgumentException("Cannot transfer to the same account");
+            }
             Account source = accounts.findById(fromId).orElseThrow();
             Account target = accounts.findById(toId).orElseThrow();
 
@@ -644,6 +648,8 @@ public class ApiGatewayPipeline {
             // Terminal upstream dispatch
             String upstream = routeTable.entrySet().stream()
                 .filter(e -> request.path().startsWith(e.getKey()))
+                // Longest matching prefix wins; Map.copyOf has no fixed iteration order
+                .sorted((a, b) -> Integer.compare(b.getKey().length(), a.getKey().length()))
                 .map(Map.Entry::getValue)
                 .findFirst()
                 .orElse(null);
@@ -657,6 +663,7 @@ public class ApiGatewayPipeline {
 
     public static GatewayFilter jwtAuthFilter() {
         return (req, next) -> {
+            // Demo only: a real gateway also verifies the JWT signature and expiry
             if (req.authToken() == null || !req.authToken().startsWith("Bearer ")) {
                 return new HttpResponse(401, "Missing or invalid JWT token");
             }
