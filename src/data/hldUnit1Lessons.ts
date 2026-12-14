@@ -720,6 +720,30 @@ public class MobileProductBff {
       takeaway:
         'Two systems with identical features (e.g., an internal URL shortener for 50 staff vs. Bitly at 100K RPS) produce completely different architectures purely because of their NFRs.',
     },
+    simpleExplanation: {
+      example:
+        'Before building the food delivery app, you write two lists: what the app must do, and how well it must do it.',
+      points: [
+        {
+          heading: 'Functional = what it does',
+          body: 'Customers can search restaurants, place an order, pay, and track the rider. Each of these becomes an API and a piece of data.',
+        },
+        {
+          heading: 'Non-functional = how well',
+          body: 'Search answers in under 200 ms, the app is up 99.99% of the time, a payment is never charged twice. These numbers are what decide your design.',
+        },
+        {
+          heading: 'Numbers, not adjectives',
+          body: '"Fast" means nothing. "99% of searches finish within 200 ms" is something you can design for and test.',
+        },
+        {
+          heading: 'Reads vs. writes',
+          body: 'People browse menus far more often than they order. That tells you to add caching for reads before worrying about write speed.',
+        },
+      ],
+      remember:
+        'Two apps with the same features can need completely different designs. The non-functional numbers make the difference.',
+    },
     concepts: [
       {
         heading: 'Scoping Functional Requirements (MVP First)',
@@ -831,6 +855,30 @@ public class SloBudgetGuard {
         'When planning a road trip, you do not need to know if the highway is 412.73 miles or 413.10 miles—you just need to know whether it is 40 miles (1 tank) or 4,000 miles (cross-country flight). System design math only cares about being within 2–3x of reality.',
       takeaway:
         'Round 86,400 seconds/day to 100,000 (10^5). Round 365 days/year to 400 (or 365 -> 3.65 x 10^2). Speed and sanity checks beat four decimal places.',
+    },
+    simpleExplanation: {
+      example:
+        'Before picking databases for the food delivery app, you do quick rough math: how many requests, how much data, and how much cache?',
+      points: [
+        {
+          heading: 'Round everything',
+          body: 'A day has 86,400 seconds; call it 100,000. Being within 2–3x of the real answer is good enough.',
+        },
+        {
+          heading: 'Requests per second',
+          body: 'Say 10 million people each open the app 10 times a day: 100 million requests. Divide by 100,000 and you get about 1,000 requests per second on average. Plan for about 3x that at the dinner peak.',
+        },
+        {
+          heading: 'Storage',
+          body: 'Multiply orders per day by the size of one order and by how many days you keep them. Then multiply by 3, because you keep 3 copies.',
+        },
+        {
+          heading: 'Cache',
+          body: 'A small share of restaurants gets most of the views (the 80/20 rule), so caching about 20% of the data covers most reads.',
+        },
+      ],
+      remember:
+        'Finish the math in a few minutes, then use it: about 1,000 requests per second fits one database, while 100,000 needs caching and sharding.',
     },
     concepts: [
       {
@@ -965,6 +1013,29 @@ public class SloBudgetGuard {
       takeaway:
         'In parallel microservice fan-out, overall response time equals MAX(all child calls). Tail latency amplifies exponentially with fan-out depth.',
     },
+    simpleExplanation: {
+      example:
+        'Most pages in the food delivery app load fast, but now and then one takes seconds. Tail latency is about those slow moments.',
+      points: [
+        {
+          heading: 'Averages hide pain',
+          body: 'If 99 requests take 20 ms and 1 takes 4 seconds, the average is about 60 ms and looks fine, but one user just waited 4 seconds.',
+        },
+        {
+          heading: 'Percentiles',
+          body: 'P50 is the typical request. P99 means 99 out of 100 requests are faster than this number; the last 1 is the slow tail.',
+        },
+        {
+          heading: 'More calls, more risk',
+          body: 'If a page calls 50 services and waits for all of them, and each one is slow 1% of the time, the page is slow about 40% of the time. The slowest call decides.',
+        },
+        {
+          heading: 'How to fight it',
+          body: 'Use timeouts, show the page without the slow part, cache results, or send a backup request when the first one is taking too long (a hedged request).',
+        },
+      ],
+      remember: 'Always talk about P95 or P99, never just the average.',
+    },
     concepts: [
       {
         heading: 'Why Averages Lie (Mean vs. Percentiles)',
@@ -1071,6 +1142,30 @@ public class TailLatencyTools {
         'A SPOF is a single broken link in a chain—snap one link and the whole chain drops. A Bottleneck is the narrow neck of a funnel—widening the top mouth (adding 50 web servers) does nothing if all writes still squeeze through one single-threaded database lock.',
       takeaway:
         'Always inspect every arrow and every box in your architecture diagram and ask two questions: "What happens if this box dies right now?" and "What breaks first at 10x traffic?"',
+    },
+    simpleExplanation: {
+      example:
+        'Look at the food delivery app diagram and ask two questions about every box: what happens if this dies, and what breaks first if traffic grows 10x?',
+      points: [
+        {
+          heading: 'Single point of failure',
+          body: 'A part with no backup. If the only database server dies, nobody can order. Fix it with a second copy that takes over automatically.',
+        },
+        {
+          heading: 'Bottleneck',
+          body: 'The narrowest part that limits everything. Adding 50 app servers does not help if every order still waits on one database.',
+        },
+        {
+          heading: 'In a row vs. side by side',
+          body: 'Parts in a row multiply their uptime: two 99% parts in a row give about 98%. Backups side by side help: two 99% copies give 99.99%.',
+        },
+        {
+          heading: 'Test the backup',
+          body: 'A backup that was never tested is a backup on paper only. Use health checks and practice failing over.',
+        },
+      ],
+      remember:
+        'Every extra nine of uptime costs more money and complexity, so aim for the target the business actually needs.',
     },
     concepts: [
       {
