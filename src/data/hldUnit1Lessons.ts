@@ -1117,6 +1117,9 @@ public class TailLatencyTools {
             } finally {
                 hedgeTask.cancel(false);
                 primary.cancel(true);
+                // CompletableFuture.cancel does not stop a running call, and closing the pool
+                // waits for every task. Interrupt the loser so we return at the winner's speed.
+                ioPool.shutdownNow();
             }
         }
     }
